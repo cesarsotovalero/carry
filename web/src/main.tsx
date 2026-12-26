@@ -375,6 +375,14 @@ function Remarks({ report }: { report: Report }) {
   const { without_credit_line: without, index, fee_payers } = report
   return (
     <>
+      {report.investors.map(
+        ({ name, own_terms: own }) =>
+          own !== null && (
+            <p key={name}>
+              With the terms of the others, {name} would have {millions(Math.abs(own))} million {own < 0 ? 'more' : 'less'}.
+            </p>
+          ),
+      )}
       {without && (
         <p>
           The credit line changes the yearly return from {percent(without.irr)} to {percent(fee_payers.irr)}.

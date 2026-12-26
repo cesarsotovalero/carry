@@ -15,6 +15,8 @@ export interface Side extends Measures {
   paid_in: number
   received: number
   value: number
+  /** What the investor's own terms are worth, compared with the terms of the others. */
+  own_terms: number | null
 }
 
 export interface Holding {
@@ -32,6 +34,7 @@ export interface Payment {
   company: string
   amount: number
   free: number
+  /** One for each line of all waterfalls, in the order of the text. */
   steps: { investors: number; manager: number }[]
 }
 
@@ -49,7 +52,7 @@ export interface Report {
   date: string
   whole_fund: boolean
   ended: boolean
-  tiers: { line: number; text: string }[]
+  tiers: { line: number; text: string; only_for: string[] }[]
   fee_payers: Side
   without_credit_line: Measures | null
   index: { ks_pme: number; direct_alpha: number | null } | null
