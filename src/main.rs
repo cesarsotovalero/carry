@@ -128,9 +128,20 @@ fn print(r: &Report) {
             times(m.dpi)
         );
     }
+    println!();
+    for side in &r.investors {
+        if let Some(gained) = side.own_terms {
+            println!(
+                "With the terms of the others, {} would have {} {}.",
+                side.name,
+                millions(gained.abs()),
+                if gained < 0 { "more" } else { "less" }
+            );
+        }
+    }
     if let Some(without) = r.without_credit_line {
         println!(
-            "\nThe credit line changes the IRR of investors who pay fees from {} to {}.",
+            "The credit line changes the IRR of investors who pay fees from {} to {}.",
             percent(without.irr),
             percent(r.fee_payers.measures.irr)
         );
@@ -159,7 +170,7 @@ fn why(r: &Report, on: Option<Date>) {
         }
         for (tier, step) in r.tiers.iter().zip(&payment.steps) {
             let (investors, manager) = (millions(step.investors), millions(step.manager));
-            println!("{:>4} {:<65}{investors:>12}{manager:>12}", tier.line, tier.text);
+            println!("{:>4} {:<65}{investors:>12}{manager:>12}", tier.line, tier.label());
         }
     }
 }

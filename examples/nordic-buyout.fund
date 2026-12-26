@@ -2,7 +2,7 @@
 fund "Nordic Buyout I" in SEK
 
 investors
-  "First Pension Fund" 2_400m
+  "First Pension Fund" 2_400m, fee 1.5% of commitments, then 1.25% of invested capital
   "Life Insurance Company" 1_600m
   "Family Foundation" 900m, joins 2019-03-29
   "The manager" 100m, no fee, no carry
@@ -22,6 +22,11 @@ waterfall for the whole fund
   100% to investors until investors earn 8% a year
   100% to the manager until the manager has 20% of the profit
   80% to investors, 20% to the manager
+
+waterfall for "Life Insurance Company"
+  100% to investors until contributions are returned
+  100% to investors until investors earn 8% a year
+  85% to investors, 15% to the manager
 
 events
   2018-09-28 index 100

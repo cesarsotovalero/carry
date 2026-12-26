@@ -45,7 +45,7 @@ struct Reader {
     credit_line: Option<CreditLine>,
     clawback: Option<Decimal>,
     basis: Option<Basis>,
-    tiers: Vec<Tier>,
+    waterfalls: Vec<Division>,
     deals: Vec<String>,
     events: Vec<Event>,
 }
@@ -76,14 +76,26 @@ impl Reader {
         } else if w.is_only("events") {
             self.section = Section::Events;
         } else if w.try_words("waterfall for") {
-            let basis = if w.try_words("the whole fund") {
-                Basis::WholeFund
-            } else if w.try_words("each deal") {
-                Basis::EachDeal
+            let mut only_for = Vec::new();
+            if w.next_is_quoted() {
+                only_for.push(w.quoted("the name of an investor")?);
+                while w.try_comma() {
+                    only_for.push(w.quoted("the name of an investor")?);
+                }
             } else {
-                bail!("expected \"the whole fund\" or \"each deal\", found {}", w.next_text());
-            };
-            once(&mut self.basis, basis, "waterfall")?;
+                let basis = if w.try_words("the whole fund") {
+                    Basis::WholeFund
+                } else if w.try_words("each deal") {
+                    Basis::EachDeal
+                } else {
+                    bail!(
+                        "expected \"the whole fund\", \"each deal\" or the name of an investor, found {}",
+                        w.next_text()
+                    );
+                };
+                once(&mut self.basis, basis, "waterfall")?;
+            }
+            self.waterfalls.push(Division { line, only_for, tiers: Vec::new() });
             self.section = Section::Waterfall;
         } else {
             match self.section {
@@ -106,7 +118,15 @@ impl Reader {
         let commitment = w.amount()?;
         ensure!(commitment > 0, "a commitment is more than zero");
         let mut joining = Joining {
-            investor: Investor { name, commitment, joins: Date::MIN, pays_fee: true, pays_carry: true },
+            investor: Investor {
+                name,
+                commitment,
+                joins: Date::MIN,
+                pays_fee: true,
+                pays_carry: true,
+                own_fee: None,
+                waterfall: 0,
+            },
             joins: None,
         };
         while w.try_comma() {
@@ -116,8 +136,13 @@ impl Reader {
                 joining.investor.pays_fee = false;
             } else if w.try_words("no carry") {
                 joining.investor.pays_carry = false;
+            } else if w.try_words("fee") {
+                joining.investor.own_fee = Some(w.rates()?);
             } else {
-                bail!("expected \"joins\" and a date, \"no fee\" or \"no carry\", found {}", w.next_text());
+                bail!(
+                    "expected \"joins\" and a date, \"fee\" and a rate, \"no fee\" or \"no carry\", found {}",
+                    w.next_text()
+                );
             }
         }
         self.investors.push(joining);
@@ -137,17 +162,12 @@ impl Reader {
             };
             once(&mut self.investment_period, period, "investment period")
         } else if w.try_words("fee") {
-            let investing = w.fee_part()?;
-            let mut after = investing;
+            let rates = w.rates()?;
             w.comma()?;
-            if w.try_words("then") {
-                after = w.fee_part()?;
-                w.comma()?;
-            }
             w.words("every")?;
             let months = w.whole("a number of months", 1..=12)?;
             w.either("months", "month")?;
-            once(&mut self.fee, Fee { investing, after, months }, "fee")
+            once(&mut self.fee, Fee { rates, months }, "fee")
         } else if w.try_words("offset") {
             let part = w.percent(dec!(1))?;
             w.words("of fee income")?;
@@ -195,8 +215,9 @@ impl Reader {
     }
 
     fn tier(&mut self, w: &mut Words, line: usize) -> Result<()> {
+        let tiers = &mut self.waterfalls.last_mut().context("the waterfall has no title")?.tiers;
         ensure!(
-            self.tiers.last().is_none_or(|last| last.until.is_some()),
+            tiers.last().is_none_or(|last| last.until.is_some()),
             "the line before this one takes everything that is left. End it with \"until\" and a target"
         );
         let text = w.line.to_string();
@@ -236,7 +257,7 @@ impl Reader {
             }
             None => {}
         }
-        self.tiers.push(Tier { investors, until, line, text });
+        tiers.push(Tier { investors, until, line, text });
         Ok(())
     }
 
@@ -318,21 +339,28 @@ impl Reader {
         let first_closing = self.first_closing.context("the terms have no first closing")?;
         ensure!(!self.investors.is_empty(), "the fund has no investors");
         let basis = self.basis.context("the file has no waterfall")?;
-        let last = self.tiers.last().context("the waterfall has no lines")?;
-        ensure!(
-            last.until.is_none(),
-            "line {}: the last line of the waterfall takes everything that is left, so it has no \"until\"",
-            last.line
-        );
+        for waterfall in &self.waterfalls {
+            let last = waterfall
+                .tiers
+                .last()
+                .with_context(|| format!("line {}: the waterfall has no lines", waterfall.line))?;
+            ensure!(
+                last.until.is_none(),
+                "line {}: the last line of the waterfall takes everything that is left, so it has no \"until\"",
+                last.line
+            );
+        }
         let investment_period_ends = match self.investment_period {
             Some(Period::Until(date)) => date,
             Some(Period::Years(years)) => first_closing.checked_add(years.years())?,
-            None => match &self.fee {
-                Some(fee) if fee.investing != fee.after => {
-                    bail!("the fee needs a line with the investment period")
-                }
-                _ => first_closing,
-            },
+            None => {
+                let own = self.investors.iter().filter_map(|joining| joining.investor.own_fee);
+                ensure!(
+                    own.chain(self.fee.as_ref().map(|fee| fee.rates)).all(|r| r.investing == r.after),
+                    "the fee needs a line with the investment period"
+                );
+                first_closing
+            }
         };
         if let Some(event) = self.events.first() {
             ensure!(
@@ -350,7 +378,33 @@ impl Reader {
         for Joining { mut investor, joins } in self.investors {
             investor.joins = joins.unwrap_or(first_closing);
             ensure!(investor.joins >= first_closing, "{:?} joins before the first closing", investor.name);
+            ensure!(
+                investor.own_fee.is_none() || (self.fee.is_some() && investor.pays_fee),
+                "{:?} has an own fee, and {}",
+                investor.name,
+                if investor.pays_fee { "the terms have no fee" } else { "also pays no fee" }
+            );
+            investor.waterfall = self
+                .waterfalls
+                .iter()
+                .position(|w| w.only_for.is_empty())
+                .context("the file has no waterfall")?;
             investors.push(investor);
+        }
+        for (i, waterfall) in self.waterfalls.iter().enumerate() {
+            for name in &waterfall.only_for {
+                let line = waterfall.line;
+                let investor = investors
+                    .iter_mut()
+                    .find(|investor| investor.name == *name)
+                    .with_context(|| format!("line {line}: the fund has no investor {name:?}"))?;
+                ensure!(investor.pays_carry, "line {line}: {name:?} pays no carry");
+                ensure!(
+                    self.waterfalls[investor.waterfall].only_for.is_empty(),
+                    "line {line}: {name:?} has a second waterfall"
+                );
+                investor.waterfall = i;
+            }
         }
         ensure!(
             investors.iter().any(|investor| investor.joins == first_closing),
@@ -375,7 +429,7 @@ impl Reader {
                 clawback: self.clawback,
             },
             basis,
-            tiers: self.tiers,
+            waterfalls: self.waterfalls,
             deals: self.deals,
             events: self.events,
         })
@@ -562,6 +616,17 @@ impl<'a> Words<'a> {
         let number: i32 = self.word(what)?.parse().map_err(|_| error())?;
         ensure!(range.contains(&number), error());
         Ok(number)
+    }
+
+    /// One rate, or one for the investment period and one for the time after it.
+    fn rates(&mut self) -> Result<Rates> {
+        let investing = self.fee_part()?;
+        let then = self.at;
+        if self.try_comma() && self.try_words("then") {
+            return Ok(Rates { investing, after: self.fee_part()? });
+        }
+        self.at = then;
+        Ok(Rates { investing, after: investing })
     }
 
     fn fee_part(&mut self) -> Result<(Decimal, FeeBase)> {

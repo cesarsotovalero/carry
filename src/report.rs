@@ -22,6 +22,7 @@ pub struct Report {
     pub date: Date,
     pub whole_fund: bool,
     pub ended: bool,
+    /// The lines of all waterfalls, in the order of the file.
     pub tiers: Vec<TierText>,
     /// All investors who pay fees, together. As the ILPA templates ask.
     pub fee_payers: Side,
@@ -46,6 +47,18 @@ pub struct Report {
 pub struct TierText {
     pub line: usize,
     pub text: String,
+    /// The names of the investors with this waterfall. Without names, it is for all others.
+    pub only_for: Vec<String>,
+}
+
+impl TierText {
+    pub fn label(&self) -> String {
+        if self.only_for.is_empty() {
+            self.text.clone()
+        } else {
+            format!("{}: {}", self.only_for.join(", "), self.text)
+        }
+    }
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -57,6 +70,9 @@ pub struct Side {
     pub received: Cents,
     /// What the investor would get if everything were sold today at its value, after carried interest.
     pub value: Cents,
+    /// What an own fee or an own waterfall has brought this investor until today, compared with the terms of the
+    /// others. None without own terms.
+    pub own_terms: Option<Cents>,
     #[serde(flatten)]
     pub measures: Measures,
 }
@@ -160,7 +176,17 @@ pub fn report(fund: &Fund, date: Option<Date>) -> Result<Report> {
         date,
         whole_fund: fund.basis == crate::fund::Basis::WholeFund,
         ended: ledger.ended,
-        tiers: fund.tiers.iter().map(|tier| TierText { line: tier.line, text: tier.text.clone() }).collect(),
+        tiers: fund
+            .waterfalls
+            .iter()
+            .flat_map(|waterfall| {
+                waterfall.tiers.iter().map(|tier| TierText {
+                    line: tier.line,
+                    text: tier.text.clone(),
+                    only_for: waterfall.only_for.clone(),
+                })
+            })
+            .collect(),
         fee_payers: side(&ledger, &sold, "Investors who pay fees", &fee_payers),
         without_credit_line: fund
             .terms
@@ -168,7 +194,9 @@ pub fn report(fund: &Fund, date: Option<Date>) -> Result<Report> {
             .is_some()
             .then(|| without_credit_line(&ledger, &sold, &fee_payers)),
         index: against_index(&flows(&ledger, &sold, &fee_payers), &index),
-        investors: everyone.iter().map(|&i| side(&ledger, &sold, &fund.investors[i].name, &[i])).collect(),
+        investors: zip(&everyone, own_terms(fund, &sold, date)?)
+            .map(|(&i, own_terms)| Side { own_terms, ..side(&ledger, &sold, &fund.investors[i].name, &[i]) })
+            .collect(),
         manager: manager(&ledger, &sold),
         portfolio: holding(
             "All companies",
@@ -250,8 +278,31 @@ fn side(ledger: &Ledger, sold: &Ledger, name: &str, who: &[usize]) -> Side {
         paid_in,
         received,
         value,
+        own_terms: None,
         measures: measures(&flows(ledger, sold, who), paid_in, received, value),
     }
+}
+
+/// For each investor with own terms: what they end up with today, less what they would end up with if they had the
+/// terms of the others.
+fn own_terms(fund: &Fund, sold: &Ledger, date: Date) -> Result<Vec<Option<Cents>>> {
+    let common = fund.waterfalls.iter().position(|w| w.only_for.is_empty()).unwrap_or_default();
+    let own: Vec<bool> =
+        fund.investors.iter().map(|i| i.own_fee.is_some() || i.waterfall != common).collect();
+    if !own.contains(&true) {
+        return Ok(vec![None; own.len()]);
+    }
+    let mut same = fund.clone();
+    for investor in &mut same.investors {
+        (investor.own_fee, investor.waterfall) = (None, common);
+    }
+    let mut ledger = Ledger::new(&same, date)?;
+    ledger.what_if = true; // a higher fee may need more than the commitment
+    ledger.run(date)?;
+    let same = ledger.sell_everything(Decimal::ONE)?;
+    let net =
+        |ledger: &Ledger, i: usize| ledger.entries.iter().map(|entry| entry.investors[i]).sum::<Cents>();
+    Ok(own.iter().enumerate().map(|(i, &own)| own.then(|| net(sold, i) - net(&same, i))).collect())
 }
 
 /// The definition of ILPA: money that the credit line paid counts from that day, its interest doesn't count, and

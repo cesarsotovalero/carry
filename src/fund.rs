@@ -11,7 +11,7 @@ pub struct Fund {
     pub investors: Vec<Investor>,
     pub terms: Terms,
     pub basis: Basis,
-    pub tiers: Vec<Tier>,
+    pub waterfalls: Vec<Division>,
     /// The companies, in the order in which they are bought.
     pub deals: Vec<String>,
     /// In order of date.
@@ -25,6 +25,10 @@ pub struct Investor {
     pub joins: Date,
     pub pays_fee: bool,
     pub pays_carry: bool,
+    /// Own rates, in place of those in the terms.
+    pub own_fee: Option<Rates>,
+    /// The position in `Fund::waterfalls`.
+    pub waterfall: usize,
 }
 
 /// Rates are fractions: 8% is 0.08.
@@ -46,9 +50,15 @@ pub struct Terms {
 
 #[derive(Clone, Debug)]
 pub struct Fee {
+    pub rates: Rates,
+    pub months: i32,
+}
+
+/// In and after the investment period.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Rates {
     pub investing: (Decimal, FeeBase),
     pub after: (Decimal, FeeBase),
-    pub months: i32,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -73,6 +83,15 @@ pub enum Basis {
     WholeFund,
     /// Those for the companies that are sold or written down, and the same part of fees and expenses.
     EachDeal,
+}
+
+/// The lines of a waterfall.
+#[derive(Clone, Debug)]
+pub struct Division {
+    pub line: usize,
+    /// The names of the investors it is for. Without names, it is for all others.
+    pub only_for: Vec<String>,
+    pub tiers: Vec<Tier>,
 }
 
 /// One line of the waterfall. It takes money until its target is reached.
