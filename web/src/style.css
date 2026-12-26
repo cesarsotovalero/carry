@@ -1,0 +1,702 @@
+:root {
+  color-scheme: light dark;
+  --ground: #eef0f9;
+  --paper: #ffffff;
+  --ink: #141a40;
+  --quiet: #555c82;
+  --rule: #d3d8ec;
+  --investors: #3148c8;
+  --value: #a9b6f2;
+  --manager: #c98200;
+  --compared: #7d3f00;
+  --water: #dfe5fc;
+  --field: #e6eafb;
+  --field-rule: #8d9ade;
+  --on-main: #ffffff;
+  --wrong: #a3233a;
+  --wrong-ground: #fbe3e7;
+
+  --text: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --clause: 'Besley Variable', Georgia, serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #131940;
+    --paper: #1b2250;
+    --ink: #eceffe;
+    --quiet: #aeb6de;
+    --rule: #343d78;
+    --investors: #7486f5;
+    --value: #45529f;
+    --manager: #cb8d0c;
+    --compared: #f2d9a4;
+    --water: #29326d;
+    --field: #29326d;
+    --field-rule: #7682cc;
+    --on-main: #10163c;
+    --wrong: #ffb3bf;
+    --wrong-ground: #57203a;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 1.0625rem / 1.55 var(--text);
+}
+
+#root {
+  max-width: 74rem;
+  margin: 0 auto;
+  padding: 0 clamp(1rem, 4vw, 2.5rem) 4rem;
+}
+
+:focus-visible {
+  outline: 3px solid var(--investors);
+  outline-offset: 2px;
+}
+
+p {
+  margin: 0 0 0.75rem;
+  max-width: 42rem;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--clause);
+  text-wrap: balance;
+}
+
+h1 {
+  margin: 0;
+  max-width: 25em;
+  font-size: clamp(1.55rem, 3.4vw, 2.5rem);
+  font-weight: 500;
+  line-height: 1.42;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+}
+
+h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.pair tbody th {
+  white-space: normal;
+}
+
+.pair h3:first-child {
+  margin-top: 0;
+}
+
+.quiet {
+  color: var(--quiet);
+}
+
+section {
+  margin-top: 4.5rem;
+}
+
+.opening {
+  margin-top: 2.5rem;
+}
+
+.lead {
+  margin: 1.25rem 0 0.75rem;
+  max-width: 46rem;
+  font-size: 1.25rem;
+}
+
+.opening .chart {
+  margin-top: 1.75rem;
+}
+
+.answer {
+  max-width: 46rem;
+  font-size: 1.25rem;
+}
+
+/* Controls */
+
+button,
+select,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+.top select,
+.payment select {
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--field-rule);
+  border-radius: 0.4rem;
+  background: var(--paper);
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: var(--field);
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+button.main {
+  border-color: var(--investors);
+  background: var(--investors);
+  color: var(--on-main);
+  font-weight: 600;
+}
+
+button.main:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--investors), var(--ink) 18%);
+}
+
+.sentence {
+  font-family: var(--clause);
+  line-height: 1.75;
+}
+
+.sentence small {
+  font-family: var(--text);
+  color: var(--quiet);
+}
+
+/* A number, a date or a choice inside a sentence */
+.number input,
+input.date,
+h1 select {
+  padding: 0 0.15em;
+  border: 0;
+  border-bottom: 2px solid var(--field-rule);
+  border-radius: 0.2em 0.2em 0 0;
+  background: var(--field);
+}
+
+.number {
+  white-space: nowrap;
+}
+
+.number input {
+  width: calc(var(--length) + 0.3em);
+  text-align: right;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.number input::-webkit-inner-spin-button,
+.number input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+h1 select {
+  max-width: 100%;
+  cursor: pointer;
+}
+
+input.date::-webkit-datetime-edit {
+  flex: none;
+}
+
+input.date::-webkit-calendar-picker-indicator {
+  margin-inline-start: 0.35em;
+  padding: 0;
+}
+
+h1 input.date {
+  font-size: 0.85em;
+}
+
+.number input:hover,
+input.date:hover,
+h1 select:hover {
+  border-bottom-color: var(--investors);
+}
+
+input[type='range'] {
+  display: block;
+  width: 100%;
+  margin: 1.25rem 0 0.5rem;
+  accent-color: var(--investors);
+}
+
+input[type='checkbox'] {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0.35rem 0 0;
+  accent-color: var(--investors);
+}
+
+.error {
+  max-width: none;
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border-radius: 0.4rem;
+  background: var(--wrong-ground);
+  color: var(--wrong);
+}
+
+.stale {
+  opacity: 0.55;
+}
+
+/* Top */
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  padding: 1.25rem 0 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font: 700 1.5rem / 1 var(--clause);
+  text-decoration: none;
+}
+
+.top nav {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-left: auto;
+}
+
+/* Charts */
+
+.chart {
+  margin: 0 0 1.5rem;
+}
+
+.chart svg {
+  display: block;
+  width: 100%;
+  touch-action: pan-y;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin-bottom: 0.5rem;
+  color: var(--quiet);
+}
+
+.legend b {
+  color: var(--ink);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.legend .where {
+  min-width: 6.5rem;
+  color: var(--ink);
+}
+
+.key {
+  display: inline-block;
+  width: 1.1rem;
+  height: 3px;
+  margin-right: 0.4rem;
+  border-radius: 2px;
+  background: var(--tone);
+  vertical-align: 0.28em;
+}
+
+.key.area {
+  height: 0.8rem;
+  vertical-align: -0.08em;
+}
+
+.level .key {
+  height: 0;
+  border-radius: 0;
+  border-top: 2px dashed var(--quiet);
+  background: none;
+}
+
+.manager {
+  --tone: var(--manager);
+}
+.investors {
+  --tone: var(--investors);
+}
+.compared {
+  --tone: var(--compared);
+}
+.value {
+  --tone: var(--value);
+}
+.muted {
+  --tone: var(--quiet);
+}
+.ink {
+  --tone: var(--ink);
+}
+
+svg .line {
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+svg .muted.line {
+  stroke-width: 1.5;
+}
+
+svg .fill {
+  fill: var(--tone);
+  opacity: 0.9;
+}
+
+svg .fill.manager {
+  opacity: 0.28;
+}
+
+svg circle {
+  fill: var(--tone);
+  stroke: var(--ground);
+  stroke-width: 2;
+}
+
+svg .grid line {
+  stroke: var(--rule);
+}
+
+svg .grid.zero line {
+  stroke: var(--quiet);
+}
+
+svg .grid text,
+svg .tick {
+  fill: var(--quiet);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+svg .cross {
+  stroke: var(--quiet);
+  stroke-width: 1;
+}
+
+svg line.level {
+  stroke: var(--quiet);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+summary {
+  width: fit-content;
+  color: var(--quiet);
+  cursor: pointer;
+}
+
+/* The waterfall */
+
+.payment {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1.25rem 0 1rem;
+}
+
+.payment select {
+  min-width: 0;
+}
+
+.payment button {
+  display: grid;
+  place-items: center;
+  padding: 0.45rem 0.7rem;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 28rem) minmax(8rem, 1fr) 5.5rem 5.5rem;
+  gap: 0 1.5rem;
+  align-items: stretch;
+}
+
+.row.head {
+  color: var(--quiet);
+}
+
+.row.head > :nth-child(n + 3) {
+  text-align: right;
+}
+
+.row.head .track {
+  min-height: 1.75rem;
+}
+
+.words {
+  padding: 0.9rem 0;
+}
+
+.words small {
+  display: block;
+  color: var(--quiet);
+  font-size: 0.9375rem;
+}
+
+.dry .sentence,
+.dry .words {
+  color: var(--quiet);
+}
+
+.track {
+  position: relative;
+  min-height: 4.75rem;
+}
+
+.track i {
+  position: absolute;
+  inset-block: 0;
+}
+
+.track .water {
+  background: var(--water);
+}
+
+/* Each line catches its part at the bottom of its step. */
+.track .investors,
+.track .manager {
+  top: auto;
+  bottom: 0;
+  height: 2.25rem;
+  min-width: 2px;
+  background: var(--tone);
+}
+
+.row.total .track {
+  min-height: 2.25rem;
+  margin: 1rem 0;
+}
+
+.row.total {
+  font-weight: 650;
+}
+
+.row .amount {
+  align-self: end;
+  padding-bottom: 0.35rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.row.total .amount,
+.row.total .words {
+  align-self: center;
+  padding: 0;
+}
+
+/* Terms */
+
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 2rem 3.5rem;
+  margin-top: 1.25rem;
+}
+
+.terms ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.terms li {
+  padding: 0.3rem 0;
+}
+
+.terms .choice {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.75rem;
+}
+
+.terms .out .sentence {
+  color: var(--quiet);
+}
+
+/* Tables */
+
+.scroll {
+  overflow-x: auto;
+}
+
+.long .scroll {
+  max-height: 30rem;
+  overflow-y: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 0.45rem 0 0.45rem 1.25rem;
+  border-bottom: 1px solid var(--rule);
+  text-align: right;
+  font-weight: 400;
+  vertical-align: baseline;
+}
+
+th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+thead th {
+  position: sticky;
+  top: 0;
+  background: var(--ground);
+  color: var(--quiet);
+  vertical-align: bottom;
+}
+
+.long th:nth-child(2),
+.long td:nth-child(2) {
+  text-align: left;
+}
+
+td,
+tbody th {
+  white-space: nowrap;
+}
+
+/* The text of the fund */
+
+.paper {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  margin: 1rem 0;
+  border-radius: 0.4rem;
+  background: var(--paper);
+  font: 0.9375rem / 1.6 ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+}
+
+.paper pre {
+  margin: 0;
+  padding: 1rem 0.75rem;
+  color: var(--quiet);
+  text-align: right;
+  font: inherit;
+  user-select: none;
+}
+
+.paper .wrong {
+  background: var(--wrong-ground);
+  color: var(--wrong);
+  font-weight: 700;
+}
+
+.paper textarea {
+  width: 100%;
+  padding: 1rem 1rem 1rem 0.25rem;
+  border: 0;
+  background: none;
+  font: inherit;
+  white-space: pre;
+  overflow-x: auto;
+  resize: none;
+}
+
+.buttons {
+  display: flex;
+  gap: 0.75rem;
+}
+
+footer {
+  margin-top: 4rem;
+  color: var(--quiet);
+}
+
+@media (max-width: 52rem) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .row {
+    grid-template-columns: 1fr 1fr;
+    gap: 0 1rem;
+  }
+
+  .row .words,
+  .row .track {
+    grid-column: 1 / -1;
+  }
+
+  .row .words {
+    padding: 0.9rem 0 0.5rem;
+  }
+
+  .row.head {
+    display: none;
+  }
+
+  .track {
+    min-height: 2.5rem;
+  }
+
+  .track .investors,
+  .track .manager {
+    height: 1.75rem;
+  }
+
+  .row .amount {
+    padding: 0.35rem 0 0;
+    text-align: left;
+  }
+
+  .row .amount:not(:empty)::before {
+    content: attr(data-label) ' ';
+    color: var(--quiet);
+    font-weight: 400;
+  }
+
+  .row.total .words {
+    padding: 1rem 0 0;
+  }
+
+  .row.total .track {
+    margin: 0.5rem 0 0;
+  }
+
+  .row.total .amount {
+    padding-top: 0.35rem;
+  }
+}

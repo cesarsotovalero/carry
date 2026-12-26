@@ -1,0 +1,59 @@
+# EQT VIII, a Swedish buyout fund of 2018, from public documents. An estimate, not the books of the fund.
+#
+# From EQT's prospectus of 2019, page 102: commitments, first closing, hurdle, carried interest, catch-up.
+# From the reports of EQT AB since 2019: what was invested, what came back, what is left. See data/README.md.
+#
+# Assumptions, because no public document says it: the fee rate (the prospectus uses 1.5% for a typical fund),
+# the limit on calls, the tax, the day of each payment (the middle between two reports), and whether the waterfall
+# is for the whole fund or for each deal. The page and the README compare both.
+fund "EQT VIII" in EUR
+
+investors
+  "All investors" 10_921m
+
+terms
+  first closing 2018-05-16
+  investment period until 2020-07-14
+  fee 1.5% of commitments, then 1.5% of invested capital, every 6 months
+  reuse returned cost, up to 110% of commitments
+  clawback, after 30% tax
+
+waterfall for the whole fund
+  100% to investors until contributions are returned
+  100% to investors until investors earn 8% a year
+  100% to the manager until the manager has 20% of the profit
+  80% to investors, 20% to the manager
+
+events
+  2018-12-07 buy "Companies" for 4_300m
+  2019-06-30 value "Companies" at 4_600m
+  2019-09-30 buy "Companies" for 2_800m
+  2019-12-31 value "Companies" at 8_000m
+  2020-03-31 buy "Companies" for 400m
+  2020-06-30 value "Companies" at 9_000m
+  2020-09-30 buy "Companies" for 1_000m
+  2020-12-31 value "Companies" at 12_000m
+  2021-03-31 sell 300m of "Companies" for 500m
+  2021-06-30 value "Companies" at 16_900m
+  2021-09-30 buy "Companies" for 400m
+  2021-09-30 sell 900m of "Companies" for 3_300m
+  2021-12-31 value "Companies" at 19_000m
+  2022-03-31 income 100m from "Companies"
+  2022-06-30 value "Companies" at 17_400m
+  2022-09-30 buy "Companies" for 300m
+  2022-09-30 sell 700m of "Companies" for 2_000m
+  2022-12-31 value "Companies" at 15_400m
+  2023-03-31 buy "Companies" for 600m
+  2023-03-31 sell 200m of "Companies" for 1_200m
+  2023-06-30 value "Companies" at 14_500m
+  2023-11-14 sell 200m of "Companies" for 900m
+  2024-03-31 value "Companies" at 13_700m
+  2024-05-15 buy "Companies" for 300m
+  2024-05-15 sell 200m of "Companies" for 400m
+  2024-06-30 value "Companies" at 13_300m
+  2024-09-30 sell 400m of "Companies" for 1_200m
+  2024-12-31 value "Companies" at 15_300m
+  2025-03-31 sell 600m of "Companies" for 1_900m
+  2025-06-30 value "Companies" at 12_700m
+  2025-09-30 sell 1_900m of "Companies" for 3_400m
+  2025-12-31 value "Companies" at 9_800m
