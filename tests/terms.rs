@@ -191,7 +191,8 @@ fn an_investor_with_own_terms() {
 
 #[test]
 fn mistakes_have_a_line_and_a_reason() {
-    let good = EXAMPLES[1].1;
+    let lines: Vec<_> = EXAMPLES[1].1.lines().filter(|line| !line.starts_with("  #")).collect();
+    let good = &lines.join("\n");
     let cases = [
         (
             "fund \"Nordic Buyout I\" in SEK",
@@ -257,7 +258,7 @@ fn mistakes_have_a_line_and_a_reason() {
     ];
     for (from, to, expected) in cases {
         let text = good.replacen(from, to, 1);
-        assert_ne!(text, good, "{from}");
+        assert_ne!(text, *good, "{from}");
         // The line of the mistake, or the one after an unfinished waterfall line.
         let changed = 1 + std::iter::zip(good.lines(), text.lines()).position(|(a, b)| a != b).unwrap();
         let error = format!("{:#}", parse(&text).unwrap_err());
@@ -277,7 +278,7 @@ fn mistakes_have_a_line_and_a_reason() {
     // Mistakes that only show in the calculation have their line too.
     let text = good.replace("sell 40% of", "sell 900m of");
     let error = format!("{:#}", report(&parse(&text).unwrap(), None).unwrap_err());
-    assert_eq!(error, "line 60: the sale has a cost of 900,000,000, and only 700,000,000 is left");
+    assert_eq!(error, "line 61: the sale has a cost of 900,000,000, and only 700,000,000 is left");
 }
 
 /// The example has the same totals as the reports of EQT, on the day of each report.
@@ -344,6 +345,10 @@ fn the_documentation_is_right() {
             "Waterfall" if sentence.contains("until") => {
                 lines.insert(place("waterfall for the whole fund"), sentence.into())
             }
+            "Waterfall" if sentence.starts_with("waterfall") => {
+                let own = format!("{sentence}\n  90% to investors, 10% to the manager");
+                lines.insert(place("events") - 1, own);
+            }
             "Waterfall" => {
                 let last = place("80% to investors, 20% to the manager");
                 lines[last - 1] = sentence.into();
@@ -360,5 +365,5 @@ fn the_documentation_is_right() {
         run(&lines.join("\n"));
         tested += 1;
     }
-    assert_eq!(tested, 27);
+    assert_eq!(tested, 29);
 }

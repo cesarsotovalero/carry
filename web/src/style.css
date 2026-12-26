@@ -167,6 +167,14 @@ button:disabled {
   opacity: 0.45;
 }
 
+button.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 button.main {
   border-color: var(--investors);
   background: var(--investors);
@@ -554,6 +562,40 @@ summary {
   color: var(--quiet);
 }
 
+/* The words of a contract */
+
+.contract {
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contract li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 0.25rem 3.5rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.contract p {
+  margin: 0;
+}
+
+.contract blockquote {
+  margin: 0;
+  color: var(--quiet);
+}
+
+.contract blockquote + blockquote {
+  margin-top: 0.5rem;
+}
+
+.contract blockquote :is(a, span) {
+  white-space: nowrap;
+  color: var(--ink);
+}
+
 /* Tables */
 
 .scroll {
@@ -651,7 +693,8 @@ footer {
 }
 
 @media (max-width: 52rem) {
-  .pair {
+  .pair,
+  .contract li {
     grid-template-columns: minmax(0, 1fr);
   }
 

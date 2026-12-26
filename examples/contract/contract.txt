@@ -1,0 +1,104 @@
+# LIMITED PARTNERSHIP AGREEMENT
+relating to Nordic Buyout I KB
+This is the agreement of a made-up fund. It was written to test carry, and no such fund, manager or investor exists.
+
+This agreement is entered into on 28 September 2018 between Nordic Buyout I GP AB, a Swedish limited liability company (the “General Partner”), Nordic Buyout Carry KB (the “Founder Partner”) and the persons admitted as limited partners under clause 3 (the “Investors”).
+
+# 1. DEFINITIONS
+“Acquisition Cost” means, for each Investment, the amount paid by the Partnership to acquire it, including the costs of the acquisition.
+“Advisory Board” means the board of representatives of the Investors appointed under clause 12.
+“Commitment” means, for each Investor, the amount that it has undertaken to contribute to the Partnership, whether or not it has been drawn down.
+“Drawn Commitment” means, for each Investor, the part of its Commitment that has been paid to the Partnership and not been returned for a new drawdown.
+“Final Closing Date” means the last date on which an Investor is admitted, which shall not be later than twelve (12) months after the First Closing Date.
+“First Closing Date” means 28 September 2018, the date on which the first Investors were admitted to the Partnership.
+“Invested Capital” means the total Acquisition Cost of all Investments, less the Acquisition Cost of Investments, or parts of them, that have been realised or permanently written down.
+“Investment” means any investment made by the Partnership in shares, loans or other securities of a Portfolio Company.
+“Investment Period” means the period from the First Closing Date to the fifth (5th) anniversary of the First Closing Date, unless it is ended earlier under clause 6.3.
+“Portfolio Company” means any company in which the Partnership holds an Investment.
+“Preferred Return” means an amount equal to interest at a rate of eight (8) per cent. per annum, compounded annually, on the Drawn Commitments of an Investor, calculated from the date on which each amount was due until the date on which it is returned.
+“Transaction Fees” means all arrangement, monitoring, directors’ and similar fees that the General Partner, the Manager or any of their associates receive from a Portfolio Company, net of value added tax.
+
+# 2. THE PARTNERSHIP
+2.1 The Partnership is a Swedish limited partnership (kommanditbolag). Its purpose is to invest in medium-sized companies with their head office in Sweden, Denmark, Finland or Norway.
+2.2 The Partnership ends on the tenth (10th) anniversary of the Final Closing Date. The General Partner may extend its term twice, each time by one year, with the consent of the Advisory Board.
+2.3 The accounts of the Partnership are kept in Swedish kronor (SEK).
+
+# 3. INVESTORS AND COMMITMENTS
+3.1 The total Commitments shall not exceed SEK 5,000,000,000 without the consent of Investors who hold more than fifty (50) per cent. of the total Commitments.
+3.2 The Founder Partner and its associates shall together hold Commitments of at least two (2) per cent. of the total Commitments. These Commitments bear neither Management Fee nor Carried Interest.
+3.3 An Investor may be admitted, or increase its Commitment, on any date from the First Closing Date to the Final Closing Date (a “Subsequent Investor”).
+3.4 A Subsequent Investor shall pay to the Partnership the amounts that it would have paid if it had been admitted on the First Closing Date, together with an amount equal to interest on them at a rate of eight (8) per cent. per annum from the dates on which they would have been due. The interest does not reduce the undrawn Commitment. Except for the part that relates to the Management Fee, these amounts are distributed to the Investors admitted earlier.
+
+# 4. DRAWDOWNS
+4.1 The General Partner may draw down Commitments by notice of at least ten (10) Business Days.
+4.2 An Investor that does not pay when an amount is due shall pay interest at a rate of twelve (12) per cent. per annum until the date of payment. If it has not paid within thirty (30) days, the General Partner may sell its interest at fifty (50) per cent. of its value.
+4.3 Amounts distributed to Investors that represent the Acquisition Cost of a realised Investment may be drawn down again during the Investment Period, provided that the total Acquisition Cost of all Investments, together with the costs of the Partnership, shall at no time exceed one hundred and fifteen (115) per cent. of the total Commitments.
+
+# 5. BORROWING
+5.1 The Partnership may borrow to pay for Investments and costs before a drawdown. The total borrowings shall not at any time exceed the lower of ten (10) per cent. of the total Commitments and the undrawn Commitments.
+5.2 Each borrowing shall be repaid within one hundred and eighty (180) days.
+
+# 6. INVESTMENTS
+6.1 The Partnership shall not invest more than twenty (20) per cent. of the total Commitments in one Portfolio Company and its associates.
+6.2 After the end of the Investment Period, the Partnership may only complete Investments that were agreed before its end, and make follow-on investments of up to fifteen (15) per cent. of the total Commitments.
+6.3 Investors who hold at least seventy-five (75) per cent. of the total Commitments may end the Investment Period at any time after the second anniversary of the Final Closing Date.
+
+# 7. MANAGEMENT FEE
+7.1 The Partnership shall pay a fee to the Manager for its services (the “Management Fee”). It accrues from the First Closing Date and is payable semi-annually in advance.
+7.2 The Management Fee shall be: (a) during the Investment Period, one and three-quarters (1.75) per cent. per annum of the total Commitments; and (b) thereafter, one and a half (1.5) per cent. per annum of the Invested Capital on the first day of each period.
+7.3 One hundred (100) per cent. of all Transaction Fees received during a period shall be set off against the next payment of the Management Fee.
+7.4 The Partnership bears its own costs, such as those of audits, legal advice and transactions that were not completed. Costs of its formation above SEK 15,000,000 are borne by the Manager.
+
+# 8. DISTRIBUTIONS
+8.1 Proceeds from Investments shall be distributed within sixty (60) days after the Partnership has received them.
+8.2 Each distribution shall first be divided among the Investors in proportion to their Commitments. The part of each Investor shall then be distributed as follows:
+(a) first, one hundred (100) per cent. to such Investor until it has received an amount equal to its Drawn Commitments, whether used for Investments, the Management Fee or other costs of the Partnership;
+(b) second, one hundred (100) per cent. to such Investor until it has received its Preferred Return;
+(c) third, one hundred (100) per cent. to the Founder Partner until it has received twenty (20) per cent. of the total amounts distributed under paragraph (b) and this paragraph (c); and
+(d) thereafter, eighty (80) per cent. to such Investor and twenty (20) per cent. to the Founder Partner.
+8.3 Amounts distributed to the Founder Partner under paragraphs (c) and (d) of clause 8.2 are the “Carried Interest”.
+8.4 The Partnership shall not distribute securities other than listed securities before its liquidation.
+
+# 9. RETURN OF CARRIED INTEREST
+9.1 On the liquidation of the Partnership, the General Partner shall calculate the distributions of clause 8.2 again, for each Investor and for the whole term of the Partnership.
+9.2 If the Founder Partner has received more than twenty (20) per cent. of the total profits, or if an Investor has not received its Drawn Commitments and its Preferred Return, the Founder Partner shall pay the excess back to the Partnership, for distribution to the Investors concerned. The Founder Partner is not obliged to return more than the Carried Interest it has received less tax on it, calculated at an assumed rate of thirty (30) per cent.
+
+# 10. TRANSFERS
+10.1 An Investor may not transfer its interest without the consent of the General Partner, which shall not be withheld for a transfer to an associate.
+
+# 11. REPORTS
+11.1 The General Partner shall send each Investor audited accounts within one hundred and twenty (120) days after the end of each year, and a report on each Portfolio Company within sixty (60) days after the end of each quarter. Fees, costs and Carried Interest are reported in the form that the Institutional Limited Partners Association recommends.
+
+# 12. ADVISORY BOARD
+12.1 The General Partner shall appoint an Advisory Board of three to nine representatives of the Investors. It decides on conflicts of interest and on the valuation methods.
+
+# 13. SIDE LETTERS
+13.1 The General Partner may agree with an Investor on terms that differ from this agreement. It shall send a copy of each such letter to all Investors, without the name of the Investor, within thirty (30) days after the Final Closing Date.
+
+# 14. GOVERNING LAW
+14.1 This agreement is governed by Swedish law. Disputes shall be settled by arbitration in Stockholm.
+
+---
+# SIDE LETTER
+From: Nordic Buyout I GP AB, as general partner of Nordic Buyout I KB (the “Partnership”)
+To: First Pension Fund (the “Investor”)
+Date: 28 September 2018
+
+We refer to the limited partnership agreement of the Partnership of today’s date, and to the Commitment of the Investor of SEK 2,400,000,000. Words that are defined in that agreement have the same meaning in this letter.
+1. Management Fee. In view of the size of its Commitment, the Management Fee borne by the Investor shall be calculated at a rate of one and a half (1.5) per cent. per annum of its Commitment during the Investment Period, and thereafter at a rate of one and a quarter (1.25) per cent. per annum of its part of the Invested Capital. The part of the other Investors shall not increase as a result.
+2. Excluded companies. The Partnership shall not draw down any amount from the Investor for an Investment in a company that produces tobacco or weapons that are banned by international conventions.
+3. Advisory Board. The Investor may appoint one member of the Advisory Board.
+4. Public access. The General Partner accepts that the Investor is subject to rules on public access to documents, and may publish the name of the Partnership, its Commitment and its yearly return.
+Apart from this letter, the agreement applies without change.
+
+---
+# SIDE LETTER
+From: Nordic Buyout I GP AB, as general partner of Nordic Buyout I KB (the “Partnership”)
+To: Life Insurance Company (the “Investor”)
+Date: 28 September 2018
+
+We refer to the limited partnership agreement of the Partnership of today’s date, and to the Commitment of the Investor of SEK 1,600,000,000. Words that are defined in that agreement have the same meaning in this letter.
+1. Carried Interest. For distributions to the Investor under clause 8.2, the Founder Partner has no catch-up, so that paragraph (c) does not apply. In paragraph (d), the share of the Founder Partner shall be fifteen (15) per cent. and the share of the Investor eighty-five (85) per cent. Clause 9 applies with the same change.
+2. Reports. The General Partner shall send the Investor the information that it needs for its solvency calculation within twenty (20) Business Days after the end of each quarter.
+3. Transfers. The Investor may transfer its interest to another company in its group without the consent of the General Partner.
+Apart from this letter, the agreement applies without change.

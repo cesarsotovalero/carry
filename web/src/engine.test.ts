@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { beforeAll, expect, test } from 'vitest'
 import { example, report, start, workbook } from './engine'
 import { millions, percent, signed, step } from './format'
-import { OPTIONAL, about, addTerm, lines, parts, removeLine, replace, setBasis, setLine, setTier } from './text'
+import { OPTIONAL, about, addTerm, lines, parts, quoted, removeLine, replace, setBasis, setLine, setTier, withoutQuotes } from './text'
 
 beforeAll(async () => {
   await start({ module_or_path: readFileSync(new URL('./engine/carry_bg.wasm', import.meta.url)) })
@@ -95,6 +95,19 @@ test('every optional term can be put in and taken out', () => {
     expect(removeLine(text, lines(text, 'terms').at(-1)?.number ?? 0)).toBe(without)
   }
   expect(setLine('a\nb', 2, 'c')).toBe('a\nc')
+})
+
+test('the words of the contract belong to their sentences', () => {
+  const text = example('nordic-buyout')
+  const all = quoted(text)
+  const fee = all.find((line) => line.sentence.startsWith('fee'))
+  expect(fee?.quotes).toHaveLength(3)
+  expect(fee?.quotes[0]?.words).toContain('one and three-quarters (1.75) per cent. per annum of the total Commitments')
+  expect(fee?.quotes[0]?.place).toBe('page 3')
+  expect(all.at(-1)).toMatchObject({ sentence: '85% to investors, 15% to the manager', only: 'Life Insurance Company' })
+  expect(quoted(withoutQuotes(text))).toEqual([])
+  expect(report(withoutQuotes(text)).manager).toEqual(report(text).manager)
+  expect(quoted(example('eqt-viii'))).toEqual([])
 })
 
 test('the comment at the top describes the fund', () => {

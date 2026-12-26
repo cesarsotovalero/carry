@@ -5,12 +5,13 @@ import { StrictMode, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Cascade } from './Cascade'
 import { Chart } from './Chart'
+import { Contract } from './Contract'
 import { type Report, example, report as calculate, start, workbook } from './engine'
 import { day, days, millions, percent, times } from './format'
 import { DateField } from './Sentence'
 import { Cash, Companies, Difference, Investors } from './Tables'
 import { Terms } from './Terms'
-import { type Basis, about, setBasis, setTier } from './text'
+import { type Basis, about, quoted, setBasis, setTier, withoutQuotes } from './text'
 
 const REPOSITORY = 'https://github.com/cesarsotovalero/carry'
 const EXAMPLES = { 'eqt-viii': 'EQT VIII', 'nordic-buyout': 'Nordic Buyout I, made up' }
@@ -80,7 +81,7 @@ function App() {
     const name = Object.keys(EXAMPLES).find((name) => example(name) === text)
     // Browsers limit how often the address may change.
     const wait = setTimeout(() => {
-      const hash = name === 'eqt-viii' ? '' : `#${encodeURIComponent(name ?? text)}`
+      const hash = name === 'eqt-viii' ? '' : `#${encodeURIComponent(name ?? withoutQuotes(text))}`
       history.replaceState(null, '', location.pathname + hash)
     }, 400)
     return () => clearTimeout(wait)
@@ -154,7 +155,8 @@ function App() {
           <Lead report={report} other={other} money={money} />
           {about(opened)[0] && (
             <p className="quiet">
-              {about(opened)[0]} {about(opened).length > 1 && <a href="#about">Sources and assumptions</a>}
+              {about(opened)[0]} {about(opened).length > 1 && <Jump to="about">Sources and assumptions</Jump>}
+              {quoted(opened).length > 0 && <Jump to="contract">What the contract says</Jump>}
             </p>
           )}
           <Carry report={report} other={other} />
@@ -210,6 +212,7 @@ function App() {
             <Cash report={report} />
           </div>
         </section>
+        <Contract text={opened} file={shown === 'nordic-buyout' ? './nordic-buyout.pdf' : null} />
       </main>
 
       <Editor text={text} error={error} name={report.name} onChange={change} onOpen={(state) => setState(state)} />
@@ -224,6 +227,15 @@ function App() {
         </p>
       </footer>
     </>
+  )
+}
+
+/** A link to a part of the page. The address stays, because it has the fund. */
+function Jump({ to, children }: { to: string; children: string }) {
+  return (
+    <button type="button" className="link" onClick={() => document.getElementById(to)?.scrollIntoView()}>
+      {children}
+    </button>
   )
 }
 

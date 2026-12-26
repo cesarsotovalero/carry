@@ -1,31 +1,56 @@
-# A made-up Swedish buyout fund with every kind of term. Lines that start with # are comments.
+# A made-up Swedish buyout fund with every kind of term. A language model has read the terms in its contract,
+# nordic-buyout.pdf. Lines that start with # are comments, and they have the words of the contract.
 fund "Nordic Buyout I" in SEK
 
 investors
+  # "Commitment of the Investor of SEK 2,400,000,000" (page 5)
+  # "the Management Fee borne by the Investor shall be calculated at a rate of one and a half (1.5) per cent. per annum of its Commitment during the Investment Period" (page 5)
+  # "and thereafter at a rate of one and a quarter (1.25) per cent. per annum of its part of the Invested Capital" (page 5)
   "First Pension Fund" 2_400m, fee 1.5% of commitments, then 1.25% of invested capital
+  # "Commitment of the Investor of SEK 1,600,000,000" (page 6)
+  # "In paragraph (d), the share of the Founder Partner shall be fifteen (15) per cent. and the share of the Investor eighty-five (85) per cent" (page 6)
+  # "For distributions to the Investor under clause 8.2, the Founder Partner has no catch-up, so that paragraph (c) does not apply" (page 6)
   "Life Insurance Company" 1_600m
   "Family Foundation" 900m, joins 2019-03-29
   "The manager" 100m, no fee, no carry
 
 terms
+  # "“First Closing Date” means 28 September 2018, the date on which the first Investors were admitted to the Partnership" (page 1)
   first closing 2018-09-28
+  # "“Investment Period” means the period from the First Closing Date to the fifth (5th) anniversary of the First Closing Date, unless it is ended earlier under clause 6.3" (page 1)
   investment period 5 years
+  # "7.2 The Management Fee shall be: (a) during the Investment Period, one and three-quarters (1.75) per cent. per annum of the total Commitments" (page 3)
+  # "(b) thereafter, one and a half (1.5) per cent. per annum of the Invested Capital on the first day of each period" (page 3)
+  # "7.1 The Partnership shall pay a fee to the Manager for its services (the “Management Fee”). It accrues from the First Closing Date and is payable semi-annually in advance" (page 3)
   fee 1.75% of commitments, then 1.5% of invested capital, every 6 months
+  # "7.3 One hundred (100) per cent. of all Transaction Fees received during a period shall be set off against the next payment of the Management Fee" (page 3)
   offset 100% of fee income
+  # "A Subsequent Investor shall pay to the Partnership the amounts that it would have paid if it had been admitted on the First Closing Date, together with an amount equal to interest on them at a rate of eight (8) per cent. per annum from the dates on which they would have been due" (page 2)
   later investors pay 8% a year
+  # "provided that the total Acquisition Cost of all Investments, together with the costs of the Partnership, shall at no time exceed one hundred and fifteen (115) per cent. of the total Commitments" (page 2)
   reuse returned cost, up to 115% of commitments
+  # "Each borrowing shall be repaid within one hundred and eighty (180) days" (page 2)
   credit line 500m at 4.5% a year, repaid after 180 days
+  # "If the Founder Partner has received more than twenty (20) per cent. of the total profits, or if an Investor has not received its Drawn Commitments and its Preferred Return, the Founder Partner shall pay the excess back to the Partnership, for distribution to the Investors concerned" (page 3)
+  # "The Founder Partner is not obliged to return more than the Carried Interest it has received less tax on it, calculated at an assumed rate of thirty (30) per cent" (page 3)
   clawback, after 30% tax
 
+  # "The part of each Investor shall then be distributed as follows: (a) first, one hundred (100) per cent. to such Investor until it has received an amount equal to its Drawn Commitments, whether used for Investments, the Management Fee or other costs of the Partnership" (page 3)
 waterfall for the whole fund
+  # "first, one hundred (100) per cent. to such Investor until it has received an amount equal to its Drawn Commitments, whether used for Investments, the Management Fee or other costs of the Partnership" (page 3)
   100% to investors until contributions are returned
+  # "second, one hundred (100) per cent. to such Investor until it has received its Preferred Return" (page 3)
+  # "an amount equal to interest at a rate of eight (8) per cent. per annum, compounded annually, on the Drawn Commitments of an Investor" (page 1)
   100% to investors until investors earn 8% a year
+  # "third, one hundred (100) per cent. to the Founder Partner until it has received twenty (20) per cent. of the total amounts distributed under paragraph (b) and this paragraph (c)" (page 3)
   100% to the manager until the manager has 20% of the profit
+  # "(d) thereafter, eighty (80) per cent. to such Investor and twenty (20) per cent. to the Founder Partner" (page 3)
   80% to investors, 20% to the manager
 
 waterfall for "Life Insurance Company"
   100% to investors until contributions are returned
   100% to investors until investors earn 8% a year
+  # "In paragraph (d), the share of the Founder Partner shall be fifteen (15) per cent. and the share of the Investor eighty-five (85) per cent" (page 6)
   85% to investors, 15% to the manager
 
 events

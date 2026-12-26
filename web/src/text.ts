@@ -136,3 +136,27 @@ export function about(text: string): string[] {
     .map((paragraph) => paragraph.replaceAll('\n', ' ').trim())
     .filter(Boolean)
 }
+
+const QUOTE = /^\s*# "(.*)" \((.*)\)$/
+
+/** The sentences with words of a contract in the comments above them. `carry read` writes them there. */
+export function quoted(text: string) {
+  const found: { sentence: string; only: string; quotes: { words: string; place: string }[] }[] = []
+  let quotes: { words: string; place: string }[] = []
+  let only = ''
+  for (const line of text.split('\n')) {
+    const [, words, place] = QUOTE.exec(line) ?? []
+    if (words && place) quotes.push({ words, place })
+    if (line.trim().startsWith('#')) continue
+    if (/^\S/.test(line)) only = /^waterfall for "(.*)"/.exec(line)?.[1] ?? ''
+    if (quotes.length > 0) found.push({ sentence: line.trim(), only, quotes })
+    quotes = []
+  }
+  return found
+}
+
+/** The same fund without them, for a link of normal length. */
+export const withoutQuotes = (text: string) => {
+  const all = text.split('\n')
+  return all.filter((line) => !QUOTE.test(line)).join('\n')
+}
