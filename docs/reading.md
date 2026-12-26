@@ -60,24 +60,31 @@ that address, and nowhere else.
 
 ## How well it works
 
-The contracts are public: funds that companies attached to their reports to the American supervisor SEC, taken from the data
-set [sec-material-contracts](https://huggingface.co/datasets/chenghao/sec-material-contracts). The right terms were written
-down from the text of each contract. "Found" counts the sentences that are exactly right, and "wrong" those that should not
-be there. What the reader leaves out has a note. The model was Gemma 4 E4B, a small open model, with four
-processor cores and no graphics card. It needed three to four minutes for a contract.
+The contracts are public. One is the [model
+agreement](https://ilpa.org/industry-guidance/templates-standards-model-documents/model-limited-partnership-agreement/)
+of the investor association ILPA. The others are funds that companies attached to their reports to the American
+supervisor SEC, taken from the data set
+[sec-material-contracts](https://huggingface.co/datasets/chenghao/sec-material-contracts). The right terms were written
+down from the text of each contract. "Found" counts the sentences that are exactly right, and "wrong" those that should
+not be there. What the reader leaves out has a note. The model was Gemma 4 E4B, a small open model, with four processor
+cores and no graphics card. It needed three to five minutes for a contract.
 
 **Contracts that were kept aside.** Nothing was changed after the reader saw them. This is what to expect from a new
 contract:
 
 | Contract | Sentences | Found | Wrong |
 | --- | --- | --- | --- |
+| ILPA Model Limited Partnership Agreement: [read](../data/contracts/ilpa-model.read.fund), [right](../data/contracts/ilpa-model.fund) | 9 | 8 | 1 |
 | Greenhill Capital Partners Europe: [read](../data/contracts/greenhill.read.fund), [right](../data/contracts/greenhill.fund) | 11 | 4 | 3 |
 | SeaView Mezzanine Fund: [read](../data/contracts/seaview.read.fund), [right](../data/contracts/seaview.fund) | 3 | 3 | 2 |
-| Together | 14 | 7 | 5 |
+| Together | 23 | 15 | 6 |
 
-The Greenhill contract is for employees of the manager and has no paragraphs in its text. The reader missed its fee and the
-last two lines of its waterfall. SeaView divides the profit through the accounts of the partners, which has no sentence. The
-reader took the first step of that division for a waterfall. Both files don't run before a person has completed them.
+ILPA's model has the form of a usual fund, and carry's sentences follow it, so it fits better than most. The reader
+found its whole waterfall, missed the investment period, and took the title of the document for the name of the fund.
+The Greenhill contract is for employees of the manager and has no paragraphs in its text. The reader missed its fee and
+the last two lines of its waterfall. SeaView divides the profit through the accounts of the partners, which has no
+sentence. The reader took the first step of that division for a waterfall. These two files don't run before a person has
+completed them.
 
 **Contracts that were used to write the questions and checks.** This is not a test. It shows what the sentences can say:
 
@@ -91,8 +98,8 @@ reader took the first step of that division for a waterfall. Both files don't ru
 | MMC C&I Employees' Securities Company: [read](../data/contracts/mmc-employees.read.fund), [right](../data/contracts/mmc-employees.fund) | 3 | 3 | 1 |
 | Together | 48 | 46 | 2 |
 
-Two contracts are a small test, and both are unusual ones. None of the eight has a side letter, so side letters are only
-tested with the made-up contract, where the same model finds every term. A larger model was not tried.
+Three contracts are a small test, and two of them are unusual ones. None of the nine has a side letter, so side letters
+are only tested with the made-up contract, where the same model finds every term. A larger model was not tried.
 
 ## Limits
 

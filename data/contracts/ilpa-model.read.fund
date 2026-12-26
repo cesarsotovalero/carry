@@ -1,0 +1,41 @@
+# The terms of ilpa-model.pdf, read by a language model. The words of the contract stand above each
+# sentence. The contract decides, so compare them before you use this file.
+fund "ILPA Model Limited Partnership Agreement" in USD
+
+investors
+  "Investors" 1_000m # made up
+
+terms
+  # First closing: not found. A sentence would be: first closing 2025-01-01
+  first closing 2025-01-01 # made up
+  # "the period commencing on the Initial Closing Date and ending on the earliest to occur of" (page 6)
+  # Investment period: not used, because "the period commencing on the initial closing date and ending on the earliest to occur of:" has no number. A sentence would be: investment period 5 years
+  # "8.3.2.1 until the termination of the Commitment Period, or, if earlier, the effective date on which a management fee begins to accrue with respect to a Successor Fund, [__]% per annum of the Commitment of such Limited Partner" (page 36)
+  # "8.3.2.2 thereafter, or during such time as the Commitment Period is suspended in accordance with Article 11 (Key Person Event; Suspension), [__]% per annum of the Capital Contributions made by such Limited Partner to fund the Acquisition Cost of Portfolio Investments other than Temporary Investments …" (page 36)
+  # "The Management Fee shall be payable in quarterly installments in advance commencing on the Initial Investment Date and on each of January 1, April 1, July 1 and October 1 thereafter (each a “Payment Date”" (page 36)
+  # Management fee: not used, because "[__]% of the commitment of such limited partner" has no percentage. A sentence would be: fee 2% of commitments, then 1.5% of invested capital, every 3 months
+  # "8.4.1 Each quarterly installment of the Management Fee with respect to each Limited Partner shall be reduced, but not below zero, by an amount equal to such Limited Partner’s pro rata share (based on its Commitment) of the aggregate amount of Fee Income paid since the preceding Payment Date" (page 37)
+  offset 100% of fee income
+  # "paying to the Fund an amount calculated as interest at a rate per annum equal to [8]% on such Equalization Payment" (page 26)
+  later investors pay 8% a year
+  # "The Remaining Commitments of each Limited Partner that are available to be drawn down shall be increased by the aggregate amount of Distributable Proceeds that have been distributed to such Limited Partner that equals the aggregate amount of Capital Contributions of such Limited Partner used to fund …" (page 28)
+  # Use of returned money: not used, because its words don't have the number 120. A sentence would be: reuse returned cost, up to 120% of commitments
+  # "Section 14.7 (Clawback)" (page 29)
+  clawback
+
+  # "First, 100% to such Partner until such Partner has received cumulative distributions pursuant to this Section 14.3.1 equal to such Partner’s aggregate Capital Contributions" (page 50)
+waterfall for the whole fund
+  # "First, 100% to such Partner until such Partner has received cumulative distributions pursuant to this Section 14.3.1 equal to such Partner’s aggregate Capital Contributions" (page 50)
+  100% to investors until contributions are returned
+  # "Second, 100% to such Partner until the cumulative amount distributed to such Partner pursuant to this Section 14.3.2 is equal to the Preferred Return for such Partner" (page 50)
+  # "an annual rate of return of [8]%, compounded annually" (page 14)
+  100% to investors until investors earn 8% a year
+  # "Third, [80]% to the General Partner and [20]% to such Partner until the General Partner has received cumulative distributions with respect to such Partner pursuant to this Section 14.3.3 equal to [20]% of the cumulative amount of distributions made or being made to (i) such Partner pursuant to" (page 50)
+  20% to investors, 80% to the manager until the manager has 20% of the profit
+  # "Fourth, thereafter, (i) [20]% to the General Partner and (ii) [80]% to such Partner" (page 50)
+  80% to investors, 20% to the manager
+
+events
+  # Made up, to try the terms: one company, sold after five years for twice its price.
+  2025-04-01 buy "Company" for 400m
+  2030-04-01 sell "Company" for 800m

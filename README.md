@@ -88,8 +88,8 @@ The model only answers short questions. carry looks for the words of each answer
 its numbers. What doesn't pass stays out of the file, with a note about what to look for.
 
 It is a first version, and a person has to compare it with the contract. A small model finds every term of the made-up
-contract of the page, but only half of the terms in two unusual real contracts that it was tested with. [How well it reads
-real contracts](docs/reading.md#how-well-it-works).
+contract of the page, and 8 of 9 in the model agreement of the investor association ILPA. In two unusual contracts it found
+only half. [How well it reads real contracts](docs/reading.md#how-well-it-works).
 
 ## Why trust it
 
@@ -99,7 +99,7 @@ real contracts](docs/reading.md#how-well-it-works).
 | Is the waterfall right? | [Five examples](docs/terms.md#examples-that-other-people-calculated) that others published give the same numbers. A second calculation finds every payment again by trial and error |
 | Is the workbook right? | LibreOffice calculates 60 workbooks from scratch and reaches the same returns |
 | Is the example right? | It agrees with the totals in 14 reports of EQT |
-| Are the terms from a contract right? | Not always, so each one stands under its words. In two real contracts that were kept aside, a small model found 7 of 14 sentences and wrote 5 wrong ones. In six others, which were used to improve the questions, 46 of 48 and 2 wrong ones. [All eight](docs/reading.md#how-well-it-works) are in the repository, and a test compares them |
+| Are the terms from a contract right? | Not always, so each one stands under its words. In three public contracts that were kept aside, a small model found 15 of 23 sentences and wrote 6 wrong ones. In six others, which were used to improve the questions, 46 of 48 and 2 wrong ones. [All nine](docs/reading.md#how-well-it-works) are in the repository, and a test compares them |
 
 ## What you can use it for
 

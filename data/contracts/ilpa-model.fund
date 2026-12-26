@@ -1,0 +1,18 @@
+# https://ilpa.org/wp-content/uploads/2020/07/ILPA-Model-Limited-Partnership-Agreement-WOF.pdf
+# Kept aside
+# The model agreement leaves the name of the fund open.
+
+terms
+  # The first closing and the rates of the fee are blank.
+  investment period 5 years
+  offset 100% of fee income
+  later investors pay 8% a year
+  # Cost that comes back within a year can be used again, without a limit. There is no sentence for that.
+  # The clawback is limited to carried interest after tax, without a rate.
+  clawback
+
+waterfall for the whole fund
+  100% to investors until contributions are returned
+  100% to investors until investors earn 8% a year
+  20% to investors, 80% to the manager until the manager has 20% of the profit
+  80% to investors, 20% to the manager
