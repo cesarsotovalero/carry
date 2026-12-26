@@ -1,0 +1,62 @@
+# A made-up Swedish buyout fund with every kind of term. Lines that start with # are comments.
+fund "Nordic Buyout I" in SEK
+
+investors
+  "First Pension Fund" 2_400m
+  "Life Insurance Company" 1_600m
+  "Family Foundation" 900m, joins 2019-03-29
+  "The manager" 100m, no fee, no carry
+
+terms
+  first closing 2018-09-28
+  investment period 5 years
+  fee 1.75% of commitments, then 1.5% of invested capital, every 6 months
+  offset 100% of fee income
+  later investors pay 8% a year
+  reuse returned cost, up to 115% of commitments
+  credit line 500m at 4.5% a year, repaid after 180 days
+  clawback, after 30% tax
+
+waterfall for the whole fund
+  100% to investors until contributions are returned
+  100% to investors until investors earn 8% a year
+  100% to the manager until the manager has 20% of the profit
+  80% to investors, 20% to the manager
+
+events
+  2018-09-28 index 100
+  2018-11-15 buy "Bruk Industrier" for 620m
+  2019-02-04 expense 9m
+  2019-06-17 buy "Klinik Norr" for 540m
+  2019-12-31 value "Bruk Industrier" at 700m
+  2019-12-31 index 117
+  2020-05-11 buy "Datahall" for 480m
+  2020-12-31 value "Bruk Industrier" at 610m
+  2020-12-31 value "Klinik Norr" at 720m
+  2020-12-31 index 125
+  2021-03-22 fee income 14m
+  2021-04-19 buy "Klinik Norr" for 160m
+  2021-06-30 sell "Datahall" for 1_610m
+  2021-11-08 buy "Fjäll Outdoor" for 750m
+  2021-12-31 value "Klinik Norr" at 1_250m
+  2021-12-31 index 169
+  2022-09-26 buy "Verkstad Online" for 690m
+  2022-12-31 value "Fjäll Outdoor" at 420m
+  2022-12-31 index 130
+  2023-02-20 expense 7m
+  2023-05-15 income 130m from "Klinik Norr"
+  2023-06-19 buy "Elnät Syd" for 640m
+  2023-12-31 value "Bruk Industrier" at 1_310m
+  2023-12-31 value "Klinik Norr" at 1_760m
+  2023-12-31 value "Verkstad Online" at 980m
+  2023-12-31 value "Elnät Syd" at 660m
+  2023-12-31 index 155
+  2024-03-11 write down "Fjäll Outdoor" to 150m
+  2024-10-07 sell 40% of "Klinik Norr" for 780m
+  2024-12-31 value "Klinik Norr" at 1_140m
+  2024-12-31 value "Verkstad Online" at 1_390m
+  2024-12-31 index 168
+  2025-06-02 sell "Bruk Industrier" for 1_720m
+  2025-10-13 sell "Verkstad Online" for 1_640m
+  2025-12-31 value "Elnät Syd" at 830m
+  2025-12-31 index 181
