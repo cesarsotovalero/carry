@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { beforeAll, expect, test } from 'vitest'
 import { example, report, start, workbook } from './engine'
 import { millions, percent, signed, step } from './format'
-import { OPTIONAL, about, addTerm, lines, parts, removeLine, replace, setBasis, setLine, setTier } from './text'
+import { OPTIONAL, about, addTerm, lines, parts, quoted, removeLine, replace, setBasis, setLine, setTier, withoutQuotes } from './text'
 
 beforeAll(async () => {
   await start({ module_or_path: readFileSync(new URL('./engine/carry_bg.wasm', import.meta.url)) })
@@ -45,14 +45,16 @@ test('every number of the examples can be changed', () => {
 
 test('the lines of the waterfall change together', () => {
   const text = example('nordic-buyout')
-  const all = lines(text, 'waterfall')
+  const waterfall = (text: string, only = '') => lines(text, 'waterfall').filter((line) => line.only === only)
+  const all = waterfall(text)
   const change = (row: number, field: number, value: string) => {
     const line = all.at(row)
     const part = parts(line?.text ?? '').filter((part) => part.kind === 'number')[field]
     if (!line || !part) throw new Error('no such number')
     const changed = setTier(text, line.number, part, value)
     report(changed)
-    return lines(changed, 'waterfall').map((line) => line.text.trim())
+    expect(waterfall(changed, 'Life Insurance Company')).toEqual(waterfall(text, 'Life Insurance Company'))
+    return waterfall(changed).map((line) => line.text.trim())
   }
   const quarter = ['100% to the manager until the manager has 25% of the profit', '75% to investors, 25% to the manager']
   expect(change(3, 1, '25').slice(2)).toEqual(quarter)
@@ -60,6 +62,26 @@ test('the lines of the waterfall change together', () => {
   expect(change(2, 1, '25').slice(2)).toEqual(quarter)
   expect(change(2, 0, '60')[2]).toBe('40% to investors, 60% to the manager until the manager has 20% of the profit')
   expect(change(1, 1, '6')[1]).toBe('100% to investors until investors earn 6% a year')
+})
+
+test('an investor with own terms keeps them', () => {
+  const text = example('nordic-buyout')
+  const own = lines(text, 'waterfall').filter((line) => line.only)
+  expect(own.map((line) => line.only)).toEqual(Array(3).fill('Life Insurance Company'))
+  const last = own.at(-1)
+  const part = parts(last?.text ?? '').find((part) => part.kind === 'number')
+  if (!last || !part) throw new Error('no such line')
+  // With the same terms as the others but the catch-up, the manager gets more from this investor.
+  const changed = setTier(text, last.number, part, '80')
+  expect(lines(changed, 'waterfall').at(-1)?.text.trim()).toBe('80% to investors, 20% to the manager')
+  expect(lines(changed, 'waterfall').slice(0, 4)).toEqual(lines(text, 'waterfall').slice(0, 4))
+  const worth = (text: string) => report(text).investors.map((investor) => investor.own_terms)
+  const [before, now] = [worth(text), worth(changed)]
+  expect(before.map((own) => own !== null)).toEqual([true, true, false, false])
+  expect(now[1]).toBeLessThan(before[1] ?? 0)
+  // The name of the investor stays when the waterfall changes to each deal.
+  expect(report(setBasis(text, 'each deal')).whole_fund).toBe(false)
+  expect(lines(setBasis(text, 'each deal'), 'waterfall').at(-1)?.only).toBe('Life Insurance Company')
 })
 
 test('every optional term can be put in and taken out', () => {
@@ -73,6 +95,19 @@ test('every optional term can be put in and taken out', () => {
     expect(removeLine(text, lines(text, 'terms').at(-1)?.number ?? 0)).toBe(without)
   }
   expect(setLine('a\nb', 2, 'c')).toBe('a\nc')
+})
+
+test('the words of the contract belong to their sentences', () => {
+  const text = example('nordic-buyout')
+  const all = quoted(text)
+  const fee = all.find((line) => line.sentence.startsWith('fee'))
+  expect(fee?.quotes).toHaveLength(3)
+  expect(fee?.quotes[0]?.words).toContain('one and three-quarters (1.75) per cent. per annum of the total Commitments')
+  expect(fee?.quotes[0]?.place).toBe('page 3')
+  expect(all.at(-1)).toMatchObject({ sentence: '85% to investors, 15% to the manager', only: 'Life Insurance Company' })
+  expect(quoted(withoutQuotes(text))).toEqual([])
+  expect(report(withoutQuotes(text)).manager).toEqual(report(text).manager)
+  expect(quoted(example('eqt-viii'))).toEqual([])
 })
 
 test('the comment at the top describes the fund', () => {

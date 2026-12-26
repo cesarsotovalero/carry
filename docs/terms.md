@@ -40,6 +40,7 @@ Amounts: `120m`, `1.5bn`, `80k` or `1_200_000`. Dates: `2026-12-31`. Every sente
 | --- | --- |
 | `"Pension fund" 60m` | A name and a commitment: the most that the investor promises to pay |
 | `"Foundation" 40m, joins 2025-06-30` | An investor who joins after the first closing |
+| `"Pension fund" 60m, fee 1% of commitments, then 0.75% of invested capital` | An investor who agreed on own rates, as in a side letter. How often the fee is paid comes from the terms of the fund |
 | `"The manager" 2m, no fee, no carry` | Money of the manager, which usually pays neither. One of the two is also possible |
 
 ### Terms
@@ -65,6 +66,7 @@ Amounts: `120m`, `1.5bn`, `80k` or `1_200_000`. Dates: `2026-12-31`. Every sente
 | `100% to investors until investors have 1.5x` | Received money over contributions |
 | `100% to the manager until the manager has 20% of the profit` | The catch-up. It can be shared: `50% to investors, 50% to the manager until the manager has 20% of the profit` |
 | `80% to investors, 20% to the manager` | The last line has no target, and takes everything that is left |
+| `waterfall for "Pension fund"` | After the waterfall of the fund: the lines below it count for this investor instead. Also for several, `waterfall for "Pension fund", "Foundation"` |
 
 ### Events
 
@@ -109,6 +111,9 @@ Which contributions count is the difference between the two kinds of waterfall:
 | Hurdle | From the day of the contribution | From the day of the contribution |
 | Common name | European | American, with losses carried forward |
 
+The title of the fund's waterfall decides this for everyone. An investor with an own waterfall has other lines, with other
+targets and shares, on the same contributions.
+
 A waterfall for each deal pays the manager earlier. A loss that comes later can make that too much, and this is what the
 clawback is for.
 
@@ -142,6 +147,7 @@ of the whole fund, or what investors need to reach their hurdle, whichever is mo
 | Value | What investors would get if everything were sold today at its value, after repaying the credit line, carried interest and clawback |
 | Net IRR | The yearly return of investors, from the days on which they paid and received |
 | TVPI, DPI, RVPI | Received and value, only received, only value, each divided by paid in |
+| Own terms | What an own fee or an own waterfall has brought an investor until today, received and value less paid in, compared with the same investor on the terms of the others |
 | Without the credit line | As ILPA defines it: as if investors had paid when the line did, without its interest |
 | Gross IRR, multiple | From the payments between the fund and the companies, before fees and carried interest |
 | KS-PME | Received and value over paid in, after each amount has grown with the index until today. Above 1 is better than the index |
@@ -165,7 +171,8 @@ Each of them is a test in [`tests/published.rs`](../tests/published.rs).
 
 ## Limits
 
-- The same fee rate and the same waterfall for all investors who pay them.
+- An investor can have an own fee and an own waterfall, but no own offset, no waterfall for each deal in a fund with one for
+  the whole fund, and no right to stay out of a single company.
 - Investors have to join before the first company pays something back.
 - A clawback happens once, at the end. There is no escrow account and no test in between.
 - A waterfall for each deal always carries losses forward. A fund without that rule can't be written yet.

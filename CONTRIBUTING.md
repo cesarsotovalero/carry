@@ -19,6 +19,20 @@ npm run dev
 npm run lint && npm test && npm run build
 ```
 
+### Reading contracts
+
+`tests/read.rs` reads the made-up contract with stored replies. A reply belongs to the exact words of its question, so after
+a change in `src/contract.rs` they have to be asked again, with a model such as the one in the [README](README.md):
+
+```sh
+python3 examples/contract/pdf.py web/public/nordic-buyout.pdf    # only after a change in contract.txt, needs reportlab
+rm examples/contract/replies.json
+cargo run -- read web/public/nordic-buyout.pdf --replies examples/contract/replies.json
+```
+
+The quotes in `examples/nordic-buyout.fund` come from its output. `data/contracts` has the right terms of real contracts, and
+next to them what the reader found. How to add one is in [Reading contracts](docs/reading.md#add-a-contract).
+
 ## Terms
 
 - **Investor**: a limited partner (LP). **Manager**: the general partner (GP) and everyone who shares its carried interest.
@@ -30,6 +44,7 @@ npm run lint && npm test && npm run build
 - **Clawback**: carried interest that the manager gives back at the end.
 - **Draw**: money that the credit line pays before investors do.
 - **Offset**: fees from companies that lower the management fee.
+- **Side letter**: a contract in which the manager gives one investor other terms than the agreement of the fund.
 
 ## Rules
 
@@ -40,3 +55,4 @@ npm run lint && npm test && npm run build
   description in `docs/terms.md`, without looking at the first.
 - Numbers of real funds come from public documents only, with the address and the page in `data`. Say that the result is an
   estimate.
+- Contracts of real funds stay out of the repository: only their address, their terms and short quotes. No names of people.

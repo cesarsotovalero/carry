@@ -1,0 +1,20 @@
+# https://www.sec.gov/Archives/edgar/data/1283709/000119312508059814/dex1036.htm
+# Used to write the questions
+fund "Thomas High Performance Green Fund, L.P." in USD
+
+terms
+  # The day of the first closing is open, so the day of the agreement counts.
+  first closing 2007-12-18
+  # It ends two years after the final closing.
+  investment period 2 years
+  fee 1.5% of commitments, then 1.5% of invested capital, every 3 months
+  offset 100% of fee income
+  later investors pay 9% a year
+  # Returned money can be invested again, without a limit. There is no sentence for that.
+  clawback
+
+waterfall for each deal
+  100% to investors until investors earn 9% a year
+  100% to investors until contributions are returned
+  50% to investors, 50% to the manager until the manager has 20% of the profit
+  80% to investors, 20% to the manager

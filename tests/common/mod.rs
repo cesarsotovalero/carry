@@ -43,7 +43,7 @@ pub fn near(found: f64, expected: f64, off: f64) {
 /// parts, or written down. At the end, everything is sold and the manager gives back what was too much.
 pub fn funds() -> impl Strategy<Value = String> {
     let term = |text: &str| prop_oneof![Just(String::new()), Just(format!("{text}\n"))];
-    let investors = vec((1_u32..900, 0_i64..400, any::<(bool, bool)>()), 1..=4);
+    let investors = vec((1_u32..900, 0_i64..400, any::<[bool; 4]>()), 1..=4);
     let terms = (
         prop_oneof![
             Just(String::new()),
@@ -68,22 +68,38 @@ pub fn funds() -> impl Strategy<Value = String> {
         1..=4,
     );
     let costs = vec((400_i64..3000, 1_u32..20, any::<bool>()), 0..3);
-    (investors, terms, waterfall, companies, costs).prop_map(
-        |(investors, terms, waterfall, companies, costs)| {
+    (investors, terms, waterfall, tiers(), companies, costs).prop_map(
+        |(investors, terms, waterfall, own_waterfall, companies, costs)| {
             let first = jiff::civil::date(2020, 1, 1);
             let day = |days: i64| first + jiff::Span::new().days(days);
             let mut text = "fund \"Generated\" in SEK\ninvestors\n".to_string();
-            for (i, (commitment, joins, (no_fee, no_carry))) in investors.iter().enumerate() {
+            let mut own = Vec::new();
+            for (i, (commitment, joins, [no_fee, no_carry, own_fee, own_tiers])) in
+                investors.iter().enumerate()
+            {
                 let joins = if i == 0 { 0 } else { *joins };
-                let fee = if *no_fee && i > 0 { ", no fee" } else { "" };
+                let fee = match (no_fee, own_fee) {
+                    (true, _) if i > 0 => ", no fee",
+                    (_, true) if !terms.0.is_empty() => {
+                        ", fee 1.5% of commitments, then 2% of invested capital"
+                    }
+                    _ => "",
+                };
                 let carry = if *no_carry && i > 0 { ", no carry" } else { "" };
+                if carry.is_empty() && *own_tiers {
+                    own.push(format!("\"Investor {i}\""));
+                }
                 writeln!(text, "\"Investor {i}\" {commitment}m, joins {}{fee}{carry}", day(joins)).unwrap();
             }
             let (fee, offset, late, line, clawback) = terms;
             writeln!(text, "terms\nfirst closing {first}\ninvestment period 4 years").unwrap();
             // The limit on calls has its own tests.
             writeln!(text, "{fee}{offset}{late}{line}{clawback}waterfall for {}", waterfall.0).unwrap();
-            writeln!(text, "{}\nevents", waterfall.1.join("\n")).unwrap();
+            writeln!(text, "{}", waterfall.1.join("\n")).unwrap();
+            if !own.is_empty() {
+                writeln!(text, "waterfall for {}\n{}", own.join(", "), own_waterfall.join("\n")).unwrap();
+            }
+            writeln!(text, "events").unwrap();
             let commitments: u32 = investors.iter().map(|i| i.0).sum();
             let mut events = Vec::new();
             for (i, (price, bought, sales, last)) in companies.iter().enumerate() {

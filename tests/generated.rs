@@ -102,7 +102,7 @@ proptest! {
             let received: f64 = flows.iter().filter(|flow| flow.1 > 0.0).map(|flow| flow.1).sum();
             let profit = received + carry - paid_in;
             prop_assert!(carry <= 0.3 * profit + 10.0, "{} has carry {carry} of profit {profit}", investor.name);
-            match fund.tiers[1].until.unwrap() {
+            match fund.waterfalls[investor.waterfall].tiers[1].until.unwrap() {
                 Target::Earn { rate, simple: false } => {
                     let rate = rate.to_f64().unwrap();
                     // Without the last euro of the investor, the rate may be just below the hurdle.
@@ -289,7 +289,7 @@ fn second_calculation(fund: &Fund, ledger: &Ledger, investor: usize) -> Result<(
 
         let amount = share(fund, investor, ledger.payments[payment].amount);
         let (mut investors, mut manager, mut left) = (0.0, 0.0, amount);
-        for tier in &fund.tiers {
+        for tier in &fund.waterfalls[fund.investors[investor].waterfall].tiers {
             let part = tier.investors.to_f64().unwrap();
             let reached = |x: f64| {
                 let (investors, manager) = (investors + x * part, manager + x * (1.0 - part));

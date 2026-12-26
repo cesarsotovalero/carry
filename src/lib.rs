@@ -7,12 +7,20 @@
 //! # anyhow::Ok(())
 //! ```
 
+#[cfg(not(target_arch = "wasm32"))]
+pub mod contract;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod draft;
 pub mod excel;
 pub mod fund;
 pub mod ledger;
 pub mod metrics;
 pub mod money;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod numbers;
 pub mod parse;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod pdf;
 pub mod report;
 #[cfg(target_arch = "wasm32")]
 mod wasm;

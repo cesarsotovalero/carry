@@ -1,0 +1,38 @@
+# The terms of etrade.txt, read by a language model. The words of the contract stand above each
+# sentence. The contract decides, so compare them before you use this file.
+fund "E*Trade eCommerce Fund II, L.P." in USD
+
+investors
+  "Investors" 1_000m # made up
+
+terms
+  # "June 16, 2000" (page 2)
+  first closing 2000-06-16
+  # "The period beginning as of the date of this ----------------- Agreement and ending December 31, 2005" (page 11)
+  investment period until 2005-12-31
+  # "The Management Fee shall be at an ------------------------- annual rate of one and three-quarters percent (1.75%) of the Total Committed Capital of the Partnership through the end of the Investment Period" (page 22)
+  # "After the end of the Investment Period, the Management Fee shall be at an annual rate of one and three-quarters percent (1.75%) of the total cost of the Portfolio Securities held by the Partnership" (page 22)
+  # "Payment of the Management Fee shall be made semi-annually as follows: (i) with respect to the first, short semi-annual period of the Partnership ending June 30, 2000, at any time on or prior to June 30, 2000, in an amount equal to the percentage of the annual Management Fee as reflects the number of …" (page 22)
+  fee 1.75% of commitments, then 1.75% of invested capital, every 6 months
+  # "The Management Fee shall be reduced by the amount of any transaction fees (but not including director options or director fees) received by the General Partner or its members or Affiliates (net of associated expenses) from Portfolio Companies" (page 22)
+  offset 100% of fee income
+  # "each Limited Partner admitted as an additional Limited Partner pursuant to Paragraph 7.6(b) shall be required to pay to the Partnership interest at the Wells Fargo Bank, N.A. "prime rate" (in effect at the time the additional Limited Partner interest was acquired) based on the amount of the Capital  …" (page 29)
+  # Interest of later investors: not used, because a rate that follows prime has no sentence. A sentence would be: later investors pay 8% a year
+  # Use of returned money: not found. A sentence would be: reuse returned cost, up to 120% of commitments
+  # "If ----------------------------------------------------------- after effecting the distributions provided for in this Article VIII the Excess Distribution Amount is greater than zero, then the General Partner shall forthwith contribute to the capital of the Partnership cash or Marketable Securities" (page 33)
+  # "(i) items of taxable income, gain, loss, deduction and credit allocated to the General Partner by the Partnership and (ii) net capital gains realized by the General Partner or by such members (offset by any capital losses realized by the General partner or by such members) upon the sale or exchange  …" (page 34)
+  clawback
+  # The contract limits the clawback because of tax, and the tax rate was not found. With one, the sentence would be: clawback, after 30% tax
+
+  # "Payout means the time when each Limited Partner has received ------ cumulative distributions from the Partnership in an amount equal to its Capital Commitment, as adjusted pursuant to any provision of this Agreement (less any" (page 13)
+waterfall for the whole fund
+  # "At any time prior to achievement of Payout if the Fair Value Test is not satisfied, all such distributions will be made to the Partners as a group in proportion to their respective Partnership Percentages" (page 24)
+  100% to investors until contributions are returned
+  # "At any time prior to achievement of Payout if the Fair Value Test is satisfied, all such distributions will be made, in the General Partner's sole discretion, either (1) to the Partners as a group in proportion to their respective Partnership Percentages, or (2)(i) first, to the General Partner unti …" (page 24)
+  75% to investors, 25% to the manager
+  # A line of the waterfall is missing, because the last line has no part for the manager, so the profit is divided elsewhere
+
+events
+  # Made up, to try the terms: one company, sold after five years for twice its price.
+  2000-09-16 buy "Company" for 400m
+  2005-09-16 sell "Company" for 800m

@@ -4,7 +4,7 @@
 //! receives comes out, and it grows with the hurdle. The target is reached when the account is empty.
 
 use crate::{
-    fund::{Fund, Target, Tier},
+    fund::{Target, Tier},
     money::{Cents, floor, growth, round},
 };
 use jiff::civil::Date;
@@ -68,17 +68,16 @@ pub struct Waterfall<'a> {
 }
 
 impl<'a> Waterfall<'a> {
-    pub fn new(fund: &'a Fund, until: Date) -> Self {
-        let days = days(fund.terms.first_closing, until).max(0) as usize;
-        let growth = fund
-            .tiers
+    pub fn new(tiers: &'a [Tier], first_closing: Date, until: Date) -> Self {
+        let days = days(first_closing, until).max(0) as usize;
+        let growth = tiers
             .iter()
             .map(|tier| match tier.until {
                 Some(Target::Earn { rate, simple: false }) => growth(rate, days),
                 _ => Vec::new(),
             })
             .collect();
-        Waterfall { tiers: &fund.tiers, growth }
+        Waterfall { tiers, growth }
     }
 
     pub fn accounts(&self, start: Date) -> Accounts {

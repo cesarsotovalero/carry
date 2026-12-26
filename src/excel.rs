@@ -333,12 +333,13 @@ fn waterfall(sheet: &mut Worksheet, report: &Report, styles: &Styles) -> Result<
     )?;
     let mut row = HEAD + 1;
     for payment in &report.payments {
-        let free = (payment.free != 0).then_some(("Investors without carried interest", payment.free, 0));
-        let steps = report
-            .tiers
-            .iter()
-            .zip(&payment.steps)
-            .map(|(tier, p)| (tier.text.as_str(), p.investors, p.manager));
+        let free = (payment.free != 0).then_some((
+            "Investors without carried interest".to_string(),
+            payment.free,
+            0,
+        ));
+        let steps =
+            report.tiers.iter().zip(&payment.steps).map(|(tier, p)| (tier.label(), p.investors, p.manager));
         for (text, investors, manager) in free.into_iter().chain(steps) {
             sheet.write_with_format(row, 0, &date(payment.date)?, &styles.date)?;
             sheet.write_with_format(row, 1, &payment.company, &styles.text)?.write(row, 2, text)?;

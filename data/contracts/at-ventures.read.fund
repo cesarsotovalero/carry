@@ -1,0 +1,35 @@
+# The terms of at-ventures.txt, read by a language model. The words of the contract stand above each
+# sentence. The contract decides, so compare them before you use this file.
+fund "@VENTURES FOREIGN FUND III, L.P." in USD
+
+investors
+  "Investors" 1_000m # made up
+
+terms
+  # "December 22, 1998" (page 2)
+  first closing 1998-12-22
+  # "The period from the Initial Closing Date to four years from such date" (page 9)
+  investment period 4 years
+  # "As provided in the Management Contract, the Management Fee shall be reduced by one half while the Partnership is in the Continuity Mode" (page 35)
+  # Management fee: not found. A sentence would be: fee 2% of commitments, then 1.5% of invested capital, every 3 months
+  # Offset of fees from companies: not found. A sentence would be: offset 100% of fee income
+  # "an amount equal to interest on that portion of the Capital Commitment payable upon admission at the Treasury Rate from the date such portion would have been payable if such additional Limited Partner had been admitted on the date of formation of the Partnership to the date of actual payment" (page 40)
+  # Interest of later investors: not used, because "interest on the portion of the capital commitment payable upon admission at the treasury rate" has no percentage. A sentence would be: later investors pay 8% a year
+  # "The Partners' Capital Commitments remaining to be called shall thereafter include that portion of such allocable Capital Contributions returned" (page 23)
+  # Use of returned money: not used, because "yes" has no percentage. A sentence would be: reuse returned cost, up to 120% of commitments
+  # "If upon the liquidation of the Partnership the General Partner shall have received as Incentive Distributions under Section 5.2B(3) (that have not been recontributed to the Partnership pursuant to Section 5.3) an aggregate amount in excess of the amount the General Partner would have received as Inc …" (page 25)
+  clawback
+
+  # "Capital Contributions Allocable to Liquidated Portfolio Securities" (page 8)
+waterfall for each deal
+  # "made pursuant to this Section 5.2.B(1), on a cumulative basis, an amount of distributions equal to the sum of (i) their Capital Contributions Allocable to Liquidated Portfolio Securities and (ii) all Management Fees that have been paid out of the Capital Contributions of the Limited Partners to the  …" (page 24)
+  100% to investors until contributions are returned
+  # "Second, twenty percent (20%) to the Partners in proportion to their ------- Percentages of Contributed Capital and eighty percent (80%) to the General Partner until the General Partner has received pursuant to this Section 5.2.B(2) an amount of distributions equal to twenty percent (20%) of the amou …" (page 24)
+  20% to investors, 80% to the manager until the manager has 20% of the profit
+  # "Third, thereafter, eighty percent (80%) to the Partners in proportion to ------ their Percentages of Contributed Capital and twenty percent (20%) to the General Partner" (page 25)
+  80% to investors, 20% to the manager
+
+events
+  # Made up, to try the terms: one company, sold after five years for twice its price.
+  1999-03-22 buy "Company" for 400m
+  2004-03-22 sell "Company" for 800m

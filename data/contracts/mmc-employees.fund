@@ -1,0 +1,9 @@
+# https://www.sec.gov/Archives/edgar/data/62709/000093041302001103/c23478_ex10-31.txt
+# Used to write the questions
+fund "MMC C&I Employees' Securities Company, L.P." in USD
+
+terms
+  first closing 2000-07-21
+  # From the first closing of another fund, next to which this one invests.
+  investment period 6 years
+  # No fee and no carried interest. Later investors pay the prime rate and two points.

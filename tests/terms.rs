@@ -166,9 +166,33 @@ fn an_investor_without_fee_and_carry() {
     assert_eq!(m(report.manager.carry_paid), 12.0);
 }
 
+/// The same 60m of profit for each investor before fees: B pays half the fee and half the carried interest of A.
+#[test]
+fn an_investor_with_own_terms() {
+    let text = fund(
+        "the whole fund",
+        "first closing 2022-01-01\ninvestment period 1 year\nfee 2% of commitments, every 12 months",
+        &[STANDARD[0], STANDARD[3]],
+        &["2022-01-01 buy \"C\" for 100m", "2022-06-01 sell \"C\" for 200m"],
+    );
+    let own = "\"A\" 500m\n\"B\" 500m, fee 1% of commitments, then 0.5% of invested capital";
+    let lines = "waterfall for \"B\"\n100% to investors until contributions are returned\n\
+                 90% to investors, 10% to the manager\nevents";
+    let report = run(&text.replace("\"Investor\" 1bn", own).replace("events", lines));
+    assert_eq!(report.investors.iter().map(|i| m(i.paid_in)).collect::<Vec<_>>(), [60.0, 55.0]);
+    // 100m each. A gives 20% of 40m, and B 10% of 45m.
+    assert_eq!(report.investors.iter().map(|i| m(i.received)).collect::<Vec<_>>(), [92.0, 95.5]);
+    let steps: Vec<_> =
+        report.payments[0].steps.iter().map(|step| (m(step.investors), m(step.manager))).collect();
+    assert_eq!(steps, [(60.0, 0.0), (32.0, 8.0), (55.0, 0.0), (40.5, 4.5)]);
+    // 5m less fee and 3.5m less carried interest.
+    assert_eq!(report.investors.iter().map(|i| i.own_terms.map(m)).collect::<Vec<_>>(), [None, Some(8.5)]);
+}
+
 #[test]
 fn mistakes_have_a_line_and_a_reason() {
-    let good = EXAMPLES[1].1;
+    let lines: Vec<_> = EXAMPLES[1].1.lines().filter(|line| !line.starts_with("  #")).collect();
+    let good = &lines.join("\n");
     let cases = [
         (
             "fund \"Nordic Buyout I\" in SEK",
@@ -206,7 +230,22 @@ fn mistakes_have_a_line_and_a_reason() {
             "80% to investors, 20% to the manager until investors have 2x",
             "the last line of the waterfall takes everything that is left",
         ),
-        ("for the whole fund", "for the fund", "expected \"the whole fund\" or \"each deal\", found \"the\""),
+        (
+            "for the whole fund",
+            "for the fund",
+            "expected \"the whole fund\", \"each deal\" or the name of an investor, found \"the\"",
+        ),
+        (
+            "for \"Life Insurance Company\"",
+            "for \"Life Insurance\"",
+            "the fund has no investor \"Life Insurance\"",
+        ),
+        ("for \"Life Insurance Company\"", "for \"The manager\"", "\"The manager\" pays no carry"),
+        (
+            "for \"Life Insurance Company\"",
+            "for \"Life Insurance Company\", \"Life Insurance Company\"",
+            "\"Life Insurance Company\" has a second waterfall",
+        ),
         ("2019-02-04", "2018-02-04", "2018-02-04 is before the line above it"),
         (
             "value \"Bruk Industrier\" at 700m",
@@ -219,7 +258,7 @@ fn mistakes_have_a_line_and_a_reason() {
     ];
     for (from, to, expected) in cases {
         let text = good.replacen(from, to, 1);
-        assert_ne!(text, good, "{from}");
+        assert_ne!(text, *good, "{from}");
         // The line of the mistake, or the one after an unfinished waterfall line.
         let changed = 1 + std::iter::zip(good.lines(), text.lines()).position(|(a, b)| a != b).unwrap();
         let error = format!("{:#}", parse(&text).unwrap_err());
@@ -231,6 +270,7 @@ fn mistakes_have_a_line_and_a_reason() {
         ("fund \"", "the file has no line such as: fund \"Name\" in SEK"),
         ("  first closing", "the terms have no first closing"),
         ("  investment period", "the fee needs a line with the investment period"),
+        ("  fee", "\"First Pension Fund\" has an own fee, and the terms have no fee"),
     ] {
         let text: Vec<_> = good.lines().filter(|line| !line.starts_with(missing)).collect();
         assert_eq!(parse(&text.join("\n")).unwrap_err().to_string(), expected);
@@ -238,7 +278,7 @@ fn mistakes_have_a_line_and_a_reason() {
     // Mistakes that only show in the calculation have their line too.
     let text = good.replace("sell 40% of", "sell 900m of");
     let error = format!("{:#}", report(&parse(&text).unwrap(), None).unwrap_err());
-    assert_eq!(error, "line 55: the sale has a cost of 900,000,000, and only 700,000,000 is left");
+    assert_eq!(error, "line 61: the sale has a cost of 900,000,000, and only 700,000,000 is left");
 }
 
 /// The example has the same totals as the reports of EQT, on the day of each report.
@@ -305,6 +345,10 @@ fn the_documentation_is_right() {
             "Waterfall" if sentence.contains("until") => {
                 lines.insert(place("waterfall for the whole fund"), sentence.into())
             }
+            "Waterfall" if sentence.starts_with("waterfall") => {
+                let own = format!("{sentence}\n  90% to investors, 10% to the manager");
+                lines.insert(place("events") - 1, own);
+            }
             "Waterfall" => {
                 let last = place("80% to investors, 20% to the manager");
                 lines[last - 1] = sentence.into();
@@ -321,5 +365,5 @@ fn the_documentation_is_right() {
         run(&lines.join("\n"));
         tested += 1;
     }
-    assert_eq!(tested, 27);
+    assert_eq!(tested, 29);
 }

@@ -1,0 +1,40 @@
+# The terms of argyle.txt, read by a language model. The words of the contract stand above each
+# sentence. The contract decides, so compare them before you use this file.
+fund "Argyle Television Investors (Foreign), L.P." in USD
+
+investors
+  "Investors" 1_000m # made up
+
+terms
+  # "AGREEMENT OF LIMITED PARTNERSHIP of Argyle Television Investors (Foreign), L.P. ("Partnership"), dated as of July 1, 1997" (page 7)
+  first closing 1997-07-01
+  # "Commitment Period" means the period beginning on January 4, 1995 and ----------------- ending on January 4, 2000" (page 13)
+  investment period until 2000-01-04
+  # "(A) .375% of the amount of increase in the Capital Commitments of all existing Limited Partners and (B) a fraction, the numerator of which is the number of days remaining after such date in the calendar quarter in which such date occurs and the denominator of which is 90" (page 40)
+  # "same" (page 13)
+  # "quarterly management fee" (page 40)
+  # Management fee: not used, because its words don't have the number 0.375. A sentence would be: fee 2% of commitments, then 1.5% of invested capital, every 3 months
+  # "less (B) an amount equal to .25% of each Capital Contribution of cash made to the Partnership or ATI Partnership made to the Partnership during the immediately preceding calendar quarter multiplied by a fraction, the numerator of which is the number of days remaining in such immediately preceding ca …" (page 41)
+  # Offset of fees from companies: not used, because its words are not about fees. A sentence would be: offset 100% of fee income
+  # Interest of later investors: not found. A sentence would be: later investors pay 8% a year
+  # Use of returned money: not found. A sentence would be: reuse returned cost, up to 120% of commitments
+  # "the General ------------------------ Partner would be required to contribute to the Partnership pursuant to Section ------- 10.6(b) as of such date if (a) the Partnership were liquidated as of such date, - ------- (b) the assets of the Partnership had a fair" (page 16)
+  clawback
+
+  # "the ----------------------- ------------ --- Partnership shall distribute any cash distributions it receives from any Broadcast Investments (including the Holding Company) or any cash it realizes on the sale of any Broadcast Investments (including stock in the Holding Company) as soon as practicable …" (page 30)
+waterfall for the whole fund
+  # "First, an amount equal to the aggregate Adjusted Capital Credit Amounts of all Partners as of the date of such distribution shall be distributed to all of the Partners in proportion to their Adjusted Capital Credit Amounts as of the date of such distribution" (page 30)
+  100% to investors until contributions are returned
+  # "Second, an amount equal to the aggregate Unpaid Preferred Returns of all Partners as of the date of such distribution shall be distributed to all of the Partners in proportion to their Unpaid Preferred Returns as of the date of such distributions" (page 30)
+  # "Preferred Return" means, for any Partner for any Fiscal Year or any ---------------- portion thereof, a 9% annual rate of return on an amount equal to the sum of (a) the weighted average of such Partner's Adjusted Capital Contribution Amount during such Fiscal Year or portion thereof" (page 16)
+  100% to investors until investors earn 9% a year
+  # These words don't say that the hurdle is compounded each year, so it is an assumption
+  # "Third, to the General Partner until the General Partner has received an amount equal to 25% of all amounts distributed to the Partners pursuant to Section 5.1(b) or deemed distributed pursuant to Section 5.1(b) -------------- -------------- pursuant to the third sentence of Section 5.2" (page 30)
+  100% to the manager until the manager has 20% of the profit
+  # "(d) Fourth, (i) 80% to all of the Partners in proportion to their Net Capital Contributions and (ii) 20% to the General Partner" (page 30)
+  80% to investors, 20% to the manager
+
+events
+  # Made up, to try the terms: one company, sold after five years for twice its price.
+  1997-10-01 buy "Company" for 400m
+  2002-10-01 sell "Company" for 800m

@@ -1,0 +1,35 @@
+# The terms of alliance.txt, read by a language model. The words of the contract stand above each
+# sentence. The contract decides, so compare them before you use this file.
+fund "Alliance Ventures III, L.P." in USD
+
+investors
+  "Investors" 1_000m # made up
+
+terms
+  # "THIS AGREEMENT of limited partnership ("Agreement") is dated as of February 28, 2000 among Alliance Venture Management, LLC, a California limited liability company ("General Partner"), Alliance Semiconductor Corporation, a Delaware corporation ("Alliance") and the limited partners ("Limited Partners …" (page 1)
+  first closing 2000-02-28
+  # "The General Partner may accept additional Limited Partners ("Additional Limited Partners") up to and including the three month anniversary of the Effective Date" (page 2)
+  # Investment period: not used, because "up to three month anniversary of the effective date" is not a number of whole years. A sentence would be: investment period 5 years
+  # "The Management Fee shall be 1.00% of the aggregate Commitments per year for the term of the Agreement" (page 2)
+  # "quarterly basis on January 1, April 1, July 1 and October 1 of each year" (page 2)
+  fee 1% of commitments, every 3 months
+  # The fee after the investment period was not found, so the first one stays
+  # "Portfolio Company Fees received by the General Partner, any of its general partners, any employee or agent of the General Partner, the Management Agent or any affiliate, principal, employee or agent of the Management Agent (but not by any amounts received by a manager of the General Partner), shall  …" (page 2)
+  offset 100% of fee income
+  # "6.5.110% per annum: or 6.5.2the Prime Rate plus two percentage points per annum" (page 2)
+  # Interest of later investors: not used, because a rate that follows prime has no sentence. A sentence would be: later investors pay 8% a year
+  # Use of returned money: not found. A sentence would be: reuse returned cost, up to 120% of commitments
+  # Clawback: not found. A sentence would be: clawback, after 30% tax
+
+  # Which contributions come back first is an assumption: the contract doesn't say it, or it was not found
+waterfall for the whole fund # assumed
+  # "At any time when Payout is not achieved, all distributions of cash shall be made to the Partners pro rata according to their Partner Interests, except that the General Partner shall also be entitled to receive Tax Distributions" (page 2)
+  100% to investors until contributions are returned
+  # "100% of each distribution shall be made to the General Partner until the General Partner has received distributions pursuant to this Section 3.2.1, or as Tax Distributions, in aggregate amount equal to 16% of Net Profits from Portfolio Investments for the period from the Effective Date to the date o …" (page 2)
+  100% to the manager until the manager has 16% of the profit
+  # A line of the waterfall is missing, because the last line has no part for the manager, so the profit is divided elsewhere
+
+events
+  # Made up, to try the terms: one company, sold after five years for twice its price.
+  2000-05-28 buy "Company" for 400m
+  2005-05-28 sell "Company" for 800m

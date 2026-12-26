@@ -1,0 +1,44 @@
+# The terms of thomas-green.txt, read by a language model. The words of the contract stand above each
+# sentence. The contract decides, so compare them before you use this file.
+fund "Thomas High Performance Green Fund, L.P." in USD
+
+investors
+  "Investors" 1_000m # made up
+
+terms
+  # "Dated as of December 18, 2007" (page 1)
+  first closing 2007-12-18
+  # "the period beginning on the date that the Designated Key Person has been appointed as such by the General Partner as provided in Section 6.1(d) and ending on the earliest to occur of: (a) the second anniversary of the Final Closing Date; provided that such period may, in the sole discretion of the G …" (page 15)
+  investment period 2 years
+  # The contract counts the investment period from the final closing, and carry from the first one
+  # "During the Investment Period, the Management Fee shall be 1.5% per annum of each Limited Partner’s Capital Commitment" (page 34)
+  # "After the Investment Period, the Management Fee shall be 1.5% per annum of each Limited Partner’s aggregate Capital Commitments that have been invested and not returned as a distribution or written-off (“Invested Capital”" (page 34)
+  # "The Partnership shall pay to the General Partner, quarterly in arrears, a Management Fee for the performance of the services described above (the “Management Fee”" (page 34)
+  fee 1.5% of commitments, then 1.5% of invested capital, every 3 months
+  # "directors’ fees, consulting fees or similar fees in connection with the investment activities of the Partnership, the entire amount of such fees shall be allocated pro rata among the Limited Partners and applied to offset against and reduce the Management Fee otherwise payable to the General Partner …" (page 35)
+  offset 100% of fee income
+  # "an amount, calculated like interest, on the aggregate amount of Capital Contributions which would have been required to be made by such New Partner or Limited Partner had such New Partner or Limited Partner subscribed for such New Partner’s Capital Commitment, or the increased amount of such Limited …" (page 21)
+  later investors pay 9% a year
+  # "the aggregate amount of Capital Contributions which the Partnership may call following the Investment Period to fund Follow-on Non-Development Investments shall not exceed 10% of the" (page 20)
+  # Use of returned money: not used, because the limit is below the commitments. A sentence would be: reuse returned cost, up to 120% of commitments
+  # "that Subscription Line Indebtedness shall not be included in calculating the Debt Limit to the extent that any outstanding Subscription Line Indebtedness is repaid within ninety (90) days of any such obligation" (page 42)
+  # Credit line: a contract has no interest rate. With one, the sentence would be: credit line 100m at 5% a year, repaid after 90 days
+  # "Within 120 days after the disposition of the last Investment held by the Partnership and the distribution of the Net Distributable Cash arising from such disposition pursuant to Sections 5.1 and 14.1(b) hereof, the General Partner shall, after consulting with the Partnership’s independent public acc …" (page 54)
+  clawback
+
+  # "With respect to each Investment, the full amount of Net Distributable Cash allocated to the General Partner or its Affiliates shall be distributed to the General Partner or such Affiliates" (page 28)
+waterfall for each deal
+  # "First, 100% to the Limited Partner until it has received an amount equal to an annual rate of nine percent (9%), compounded annually, on such Limited Partner’s aggregate unreturned Capital Contributions allocable to such Investment" (page 29)
+  # "an annual rate of nine percent (9%), compounded annually" (page 29)
+  100% to investors until investors earn 9% a year
+  # "Second, 100% to the Limited Partner pro rata until it has received an amount equal to the aggregate of such Limited Partner’s unreturned Capital Contributions allocated to such Investment plus such Limited Partner’s allocable share of all Management Fees and other expenses paid by the Partnership ex …" (page 29)
+  100% to investors until contributions are returned
+  # "(iii) Third, (A) 50% to the Limited Partner and (B) 50% to the General Partner, until the General Partner has received a cumulative distribution pursuant to this clause (B) equal to 20% of all distributions made pursuant to clause (i) and this clause (iii)" (page 29)
+  50% to investors, 50% to the manager until the manager has 20% of the profit
+  # "(iv) Fourth, (A) 80% to the Limited Partner and (B) 20% to the General Partner" (page 29)
+  80% to investors, 20% to the manager
+
+events
+  # Made up, to try the terms: one company, sold after five years for twice its price.
+  2008-03-18 buy "Company" for 400m
+  2013-03-18 sell "Company" for 800m

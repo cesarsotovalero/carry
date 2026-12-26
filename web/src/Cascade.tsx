@@ -15,15 +15,24 @@ interface Props {
 export function Cascade({ report, text, chosen, onChoose, onChange }: Props) {
   const payment = report.payments[chosen]
   const sentences = lines(text, 'waterfall')
+  const many = sentences.some((sentence) => sentence.only)
   const free = payment?.free ?? 0
   let gone = 0
   const rows = [
     ...(free ? [{ sentence: null, investors: free, manager: 0 }] : []),
     ...sentences.map((sentence, i) => ({ sentence, ...(payment?.steps[i] ?? { investors: 0, manager: 0 }) })),
-  ].map((row) => {
+  ].map((row, i, all) => {
     const before = gone
     gone += row.investors + row.manager
-    return { ...row, before }
+    const only = row.sentence?.only
+    const rest = all.slice(i + 1).filter((later) => later.sentence?.only === only)
+    return {
+      ...row,
+      before,
+      /** Whose waterfall starts here. */
+      title: many && row.sentence && all[i - 1]?.sentence?.only !== only && (only || 'Everyone else who pays carried interest'),
+      moneyLeft: rest.some((later) => later.investors + later.manager > 0),
+    }
   })
   const amount = payment?.amount || 1
   const width = (part: number) => `${(part / amount) * 100}%`
@@ -68,12 +77,13 @@ export function Cascade({ report, text, chosen, onChoose, onChange }: Props) {
         return (
           <div className={payment && taken === 0 ? 'row dry' : 'row'} key={row.sentence?.number ?? 'free'}>
             <span className="words">
+              {row.title && <strong>{row.title}</strong>}
               {row.sentence ? (
                 <Sentence line={row.sentence.text} onChange={(part, value) => onChange(row.sentence.number, part, value)} />
               ) : (
                 'Investors without carried interest take their part'
               )}
-              {payment && taken === 0 && <small>{row.before < amount ? 'Reached before this payment' : 'No money left'}</small>}
+              {payment && taken === 0 && <small>{row.moneyLeft ? 'Reached before this payment' : 'No money left'}</small>}
             </span>
             <span className="track">
               {row.before < amount && payment && <i className="water" style={{ left: width(row.before), right: 0 }} />}

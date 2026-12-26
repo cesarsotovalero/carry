@@ -1,13 +1,23 @@
+mod model;
+
 use anyhow::{Context, Result, bail};
 use carry::{
-    EXAMPLES, excel,
+    EXAMPLES,
+    contract::{self, Contract},
+    draft::draft,
+    excel,
     money::Cents,
     parse::parse,
+    pdf,
     report::{Report, report},
 };
 use clap::{Parser, Subcommand};
 use jiff::civil::Date;
-use std::{fs, path::PathBuf, process::ExitCode};
+use std::{
+    fs,
+    path::{Path, PathBuf},
+    process::ExitCode,
+};
 
 /// Private equity fund terms as readable text that runs.
 #[derive(Parser)]
@@ -19,6 +29,14 @@ struct Arguments {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Read the terms of a contract with a language model, and print them as a fund
+    Read {
+        /// The agreement, and side letters as further files. PDF or plain text
+        #[arg(required = true)]
+        contract: Vec<PathBuf>,
+        #[command(flatten)]
+        model: model::Model,
+    },
     /// Print an example fund, to save and change
     Example {
         /// eqt-viii, from public reports, or nordic-buyout, which is made up
@@ -67,6 +85,7 @@ fn main() -> ExitCode {
 
 fn run() -> Result<()> {
     match Arguments::parse().command {
+        Command::Read { contract, model } => read_contract(&contract, &model)?,
         Command::Example { name } => match EXAMPLES.iter().find(|example| example.0 == name) {
             Some((_, text)) => print!("{text}"),
             None => bail!("the examples are {}", EXAMPLES.map(|example| example.0).join(" and ")),
@@ -88,6 +107,43 @@ fn run() -> Result<()> {
                 .with_context(|| format!("can't write {}", to.display()))?;
             println!("Wrote {}", to.display());
         }
+    }
+    Ok(())
+}
+
+fn read_contract(files: &[PathBuf], model: &model::Model) -> Result<()> {
+    let name = |path: &Path| path.file_name().unwrap_or_default().to_string_lossy().into_owned();
+    let open = |path: &PathBuf| -> Result<(String, Vec<String>)> {
+        let data = fs::read(path)?;
+        let pages = if data.starts_with(b"%PDF") {
+            pdf::pages(&data)?
+        } else {
+            // A form feed starts a new page.
+            String::from_utf8(data)?.split('\u{c}').map(String::from).collect()
+        };
+        Ok((name(path), pages))
+    };
+    let files: Vec<_> = files
+        .iter()
+        .map(|path| open(path).with_context(|| format!("can't read {}", path.display())))
+        .collect::<Result<_>>()?;
+    let contract = Contract::new(&files)?;
+    let count = contract.forms().len();
+    eprintln!("Reading an agreement and {} side letters, with {count} requests", contract.letters());
+    let mut done = 0;
+    let answers = contract::read(&contract, |form| {
+        done += 1;
+        eprintln!("{done} of {count}: {}", form.name);
+        model.ask(form)
+    })?;
+    let source = files.iter().map(|file| file.0.as_str()).collect::<Vec<_>>().join(", ");
+    let draft = draft(&contract, &source, &answers);
+    print!("{}", draft.text);
+    for open in &draft.open {
+        eprintln!("- {open}");
+    }
+    if let Err(error) = parse(&draft.text) {
+        eprintln!("The fund doesn't run yet: {error}");
     }
     Ok(())
 }
@@ -128,9 +184,20 @@ fn print(r: &Report) {
             times(m.dpi)
         );
     }
+    println!();
+    for side in &r.investors {
+        if let Some(gained) = side.own_terms {
+            println!(
+                "With the terms of the others, {} would have {} {}.",
+                side.name,
+                millions(gained.abs()),
+                if gained < 0 { "more" } else { "less" }
+            );
+        }
+    }
     if let Some(without) = r.without_credit_line {
         println!(
-            "\nThe credit line changes the IRR of investors who pay fees from {} to {}.",
+            "The credit line changes the IRR of investors who pay fees from {} to {}.",
             percent(without.irr),
             percent(r.fee_payers.measures.irr)
         );
@@ -159,7 +226,7 @@ fn why(r: &Report, on: Option<Date>) {
         }
         for (tier, step) in r.tiers.iter().zip(&payment.steps) {
             let (investors, manager) = (millions(step.investors), millions(step.manager));
-            println!("{:>4} {:<65}{investors:>12}{manager:>12}", tier.line, tier.text);
+            println!("{:>4} {:<65}{investors:>12}{manager:>12}", tier.line, tier.label());
         }
     }
 }

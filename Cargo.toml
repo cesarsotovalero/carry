@@ -21,8 +21,13 @@ rust_xlsxwriter = "0.107.0"
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 
+# The page has no reader for contracts, so that it stays small.
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
-clap = { version = "4", features = ["derive"] }
+clap = { version = "4", features = ["derive", "env"] }
+hayro-interpret = "0.10.0"
+hayro-syntax = "0.10.0"
+regex = "1"
+ureq = { version = "3.6.0", features = ["json"] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 rust_xlsxwriter = { version = "0.107.0", features = ["wasm"] }

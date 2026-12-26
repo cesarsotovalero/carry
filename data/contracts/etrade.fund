@@ -1,0 +1,16 @@
+# https://www.sec.gov/Archives/edgar/data/1015780/000101287000004399/0001012870-00-004399-0002.txt
+# Used to write the questions
+fund "E*Trade eCommerce Fund II, L.P." in USD
+
+terms
+  first closing 2000-06-16
+  investment period until 2005-12-31
+  fee 1.75% of commitments, then 1.75% of invested capital, every 6 months
+  offset 100% of fee income
+  # Later investors pay the prime rate of a bank.
+  # The manager gives back at most what is left after its tax, without a rate.
+  clawback
+
+waterfall for the whole fund
+  100% to investors until contributions are returned
+  75% to investors, 25% to the manager

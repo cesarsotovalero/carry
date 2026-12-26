@@ -1,0 +1,10 @@
+# https://www.sec.gov/Archives/edgar/data/1089932/000095013405012828/d26747exv10w2.htm
+# Kept aside
+fund "SeaView Mezzanine Fund LP" in USD
+
+terms
+  first closing 2004-12-08
+  investment period 5 years
+  # The rates of the fee are blacked out. Fees lower it only where a law says so. Later investors pay the prime rate.
+
+# Payments follow the capital accounts of the partners. There is no sentence for that.

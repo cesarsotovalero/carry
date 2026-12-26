@@ -2,14 +2,24 @@
 
 export type Section = 'investors' | 'terms' | 'waterfall' | 'events'
 
+export interface Line {
+  number: number
+  text: string
+  /** The name in the title of the section, for a waterfall of one investor. */
+  only: string
+}
+
 /** The place of the lines of a section, without its title. */
-export function lines(text: string, section: Section): { number: number; text: string }[] {
-  const found: { number: number; text: string }[] = []
+export function lines(text: string, section: Section): Line[] {
+  const found: Line[] = []
   let here = false
+  let only = ''
   for (const [i, line] of text.split('\n').entries()) {
     const title = /^\s*(investors|terms|waterfall|events)\s*(for .*)?(#.*)?$/i.exec(line)
-    if (title) here = title[1]?.toLowerCase() === section
-    else if (here && line.trim() && !line.trim().startsWith('#')) found.push({ number: i + 1, text: line })
+    if (title) {
+      here = title[1]?.toLowerCase() === section
+      only = [...line.matchAll(/"([^"]*)"/g)].map((name) => name[1]).join(', ')
+    } else if (here && line.trim() && !line.trim().startsWith('#')) found.push({ number: i + 1, text: line, only })
   }
   return found
 }
@@ -62,8 +72,7 @@ function divide(line: string, manager: number) {
 }
 
 /** The share of the profit is in the last line, and it is also the target of a catch-up. Both change together. */
-function setShare(text: string, from: number, to: number) {
-  const all = lines(text, 'waterfall')
+function setShare(text: string, all: Line[], from: number, to: number) {
   return all.reduce((text, line, i) => {
     const target = Number(TARGET.exec(line.text)?.[2]) === from ? line.text.replace(TARGET, `$1${to}$3`) : line.text
     return setLine(text, line.number, i === all.length - 1 ? divide(target, to) : target)
@@ -72,23 +81,25 @@ function setShare(text: string, from: number, to: number) {
 
 /** Changes a number in a line of the waterfall, and what depends on it. */
 export function setTier(text: string, number: number, part: Part, value: string): string {
-  const all = lines(text, 'waterfall')
-  const line = all.find((line) => line.number === number)?.text ?? ''
+  const waterfalls = lines(text, 'waterfall')
+  const chosen = waterfalls.find((line) => line.number === number)
+  const all = waterfalls.filter((line) => line.only === chosen?.only)
+  const line = chosen?.text ?? ''
   const last = all.at(-1)
   const share = managerShare(last?.text ?? '')
   const side = /^% to (investors|the manager)/.exec(line.slice(part.at + part.text.length))?.[1]
   if (side) {
     const typed = Math.min(100, Number(value))
     const manager = tidy(side === 'investors' ? 100 - typed : typed)
-    return number === last?.number ? setShare(text, share, manager) : setLine(text, number, divide(line, manager))
+    return number === last?.number ? setShare(text, all, share, manager) : setLine(text, number, divide(line, manager))
   }
   const isShare = line.slice(0, part.at).endsWith('the manager has ') && Number(part.text) === share
-  return isShare ? setShare(text, share, Number(value)) : setLine(text, number, replace(line, part, value))
+  return isShare ? setShare(text, all, share, Number(value)) : setLine(text, number, replace(line, part, value))
 }
 
 export type Basis = 'the whole fund' | 'each deal'
 export const setBasis = (text: string, basis: Basis) =>
-  text.replace(/^(\s*waterfall for ).*$/im, `$1${basis}`)
+  text.replace(/^(\s*waterfall for )(the whole fund|each deal)/im, `$1${basis}`)
 
 /** Terms that a fund can have or not, with a sentence to start from. */
 export const OPTIONAL = [
@@ -124,4 +135,28 @@ export function about(text: string): string[] {
     .split(/\n\s*\n/)
     .map((paragraph) => paragraph.replaceAll('\n', ' ').trim())
     .filter(Boolean)
+}
+
+const QUOTE = /^\s*# "(.*)" \((.*)\)$/
+
+/** The sentences with words of a contract in the comments above them. `carry read` writes them there. */
+export function quoted(text: string) {
+  const found: { sentence: string; only: string; quotes: { words: string; place: string }[] }[] = []
+  let quotes: { words: string; place: string }[] = []
+  let only = ''
+  for (const line of text.split('\n')) {
+    const [, words, place] = QUOTE.exec(line) ?? []
+    if (words && place) quotes.push({ words, place })
+    if (line.trim().startsWith('#')) continue
+    if (/^\S/.test(line)) only = /^waterfall for "(.*)"/.exec(line)?.[1] ?? ''
+    if (quotes.length > 0) found.push({ sentence: line.trim(), only, quotes })
+    quotes = []
+  }
+  return found
+}
+
+/** The same fund without them, for a link of normal length. */
+export const withoutQuotes = (text: string) => {
+  const all = text.split('\n')
+  return all.filter((line) => !QUOTE.test(line)).join('\n')
 }

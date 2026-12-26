@@ -55,6 +55,7 @@ pub struct Payment {
     pub amount: Cents,
     /// The part of investors that pay no carried interest.
     pub free: Cents,
+    /// The lines of all waterfalls, one waterfall after the other.
     pub steps: Vec<Paid>,
 }
 
@@ -100,7 +101,7 @@ pub struct Ledger<'a> {
     pub payments: Vec<Payment>,
     pub deals: Vec<Deal>,
     pub ended: bool,
-    waterfall: std::rc::Rc<Waterfall<'a>>,
+    waterfalls: std::rc::Rc<[Waterfall<'a>]>,
     contributions: Vec<Contribution>,
     draws: Vec<Draw>,
     accounts: Vec<Accounts>,
@@ -116,7 +117,7 @@ pub struct Ledger<'a> {
     /// How many events have happened.
     events: usize,
     /// What-if calculations don't stop when a call is larger than the commitments.
-    what_if: bool,
+    pub what_if: bool,
 }
 
 /// The fund on a day, after everything that happened until then.
@@ -136,7 +137,8 @@ impl<'a> Ledger<'a> {
             "{until} is more than 30 years after the first closing"
         );
         let count = fund.investors.len();
-        let waterfall = Waterfall::new(fund, until);
+        let waterfalls: std::rc::Rc<[_]> =
+            fund.waterfalls.iter().map(|w| Waterfall::new(&w.tiers, first, until)).collect();
         Ok(Ledger {
             fund,
             date: first,
@@ -144,8 +146,8 @@ impl<'a> Ledger<'a> {
             payments: Vec::new(),
             deals: vec![Deal::default(); fund.deals.len()],
             ended: false,
-            accounts: vec![waterfall.accounts(first); count],
-            waterfall: waterfall.into(),
+            accounts: fund.investors.iter().map(|i| waterfalls[i.waterfall].accounts(first)).collect(),
+            waterfalls,
             contributions: Vec::new(),
             draws: Vec::new(),
             received: vec![Vec::new(); count],
@@ -296,15 +298,19 @@ impl<'a> Ledger<'a> {
             deal,
             amount,
             free: 0,
-            steps: vec![Paid::default(); self.fund.tiers.len()],
+            steps: vec![Paid::default(); self.fund.waterfalls.iter().map(|w| w.tiers.len()).sum()],
         };
         self.count_contributions();
         let mut investors = Vec::new();
         for (i, share) in self.share(amount).into_iter().enumerate() {
             let mut carry = 0;
-            if self.fund.investors[i].pays_carry {
-                let steps = self.waterfall.divide(&mut self.accounts[i], share, self.date);
-                for (step, paid) in zip(&mut payment.steps, steps) {
+            let investor = &self.fund.investors[i];
+            if investor.pays_carry {
+                let steps =
+                    self.waterfalls[investor.waterfall].divide(&mut self.accounts[i], share, self.date);
+                let before: usize =
+                    self.fund.waterfalls[..investor.waterfall].iter().map(|w| w.tiers.len()).sum();
+                for (step, paid) in zip(&mut payment.steps[before..], steps) {
                     step.investors += paid.investors;
                     step.manager += paid.manager;
                     carry += paid.manager;
@@ -337,9 +343,10 @@ impl<'a> Ledger<'a> {
                 _ => all,
             };
             if part > c.counted {
-                for (accounts, &amount) in zip(&mut self.accounts, &c.investors) {
-                    let amount = Decimal::from(amount) * (part - c.counted);
-                    self.waterfall.contribute(accounts, amount, c.hurdle_from, self.date);
+                for (i, accounts) in self.accounts.iter_mut().enumerate() {
+                    let amount = Decimal::from(c.investors[i]) * (part - c.counted);
+                    let waterfall = &self.waterfalls[self.fund.investors[i].waterfall];
+                    waterfall.contribute(accounts, amount, c.hurdle_from, self.date);
                 }
                 c.counted = part;
             }
@@ -375,7 +382,8 @@ impl<'a> Ledger<'a> {
             .iter()
             .map(|c| (c.hurdle_from, Decimal::from(c.investors[investor])))
             .collect();
-        let entitled = self.waterfall.entitled(&contributions, &self.received[investor], carry, self.date);
+        let waterfall = &self.waterfalls[self.fund.investors[investor].waterfall];
+        let entitled = waterfall.entitled(&contributions, &self.received[investor], carry, self.date);
         let most = floor(Decimal::from(carry) * (Decimal::ONE - tax));
         (carry - floor(entitled)).clamp(0, most)
     }
@@ -399,19 +407,22 @@ impl<'a> Ledger<'a> {
     fn fee_on(&self, date: Date, cost_left: Cents) -> Vec<Cents> {
         let terms = &self.fund.terms;
         let Some(fee) = &terms.fee else { return vec![0; self.carry.len()] };
-        let (rate, base) = if date < terms.investment_period_ends { fee.investing } else { fee.after };
         let part_of_year = Decimal::from(fee.months) / Decimal::from(12);
-        let bases = match base {
-            FeeBase::Commitments => self.share(self.joined()),
-            FeeBase::InvestedCapital => self.share(cost_left),
+        let (committed, invested) = (self.share(self.joined()), self.share(cost_left));
+        let fee_of = |(i, investor): (usize, &Investor)| {
+            if !investor.pays_fee {
+                return 0;
+            }
+            let rates = investor.own_fee.unwrap_or(fee.rates);
+            let (rate, base) =
+                if date < terms.investment_period_ends { rates.investing } else { rates.after };
+            let base = match base {
+                FeeBase::Commitments => committed[i],
+                FeeBase::InvestedCapital => invested[i],
+            };
+            round(Decimal::from(base) * rate * part_of_year)
         };
-        zip(bases, &self.fund.investors)
-            .map(
-                |(base, investor)| {
-                    if investor.pays_fee { round(Decimal::from(base) * rate * part_of_year) } else { 0 }
-                },
-            )
-            .collect()
+        self.fund.investors.iter().enumerate().map(fee_of).collect()
     }
 
     fn joined(&self) -> Cents {

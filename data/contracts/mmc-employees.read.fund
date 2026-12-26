@@ -1,0 +1,28 @@
+# The terms of mmc-employees.txt, read by a language model. The words of the contract stand above each
+# sentence. The contract decides, so compare them before you use this file.
+fund "MMC C&I EMPLOYEES' SECURITIES COMPANY, L.P." in USD
+
+investors
+  "Investors" 1_000m # made up
+
+terms
+  # "Dated as of July 21, 2000" (page 1)
+  first closing 2000-07-21
+  # "the period commencing on the date hereof and ending on the earlier to occur of (A) six years from the initial closing of the Institutional Fund and (B) the first date on which all Remaining Capital Commitments (net of amounts reserved by the General Partner for payment of Partnership Expenses throug …" (page 43)
+  investment period 6 years
+  # Management fee: not found. A sentence would be: fee 2% of commitments, then 1.5% of invested capital, every 3 months
+  # Offset of fees from companies: not found. A sentence would be: offset 100% of fee income
+  # "together with, in the case of clauses (A) and (B), an amount calculated as interest thereon at a rate per annum equal to the Prime Rate plus 200 basis points from the dates that contribution of such amounts by such Additional Limited Partner would have been due if such Additional Limited Partner had …" (page 31)
+  # Interest of later investors: not used, because a rate that follows prime has no sentence. A sentence would be: later investors pay 8% a year
+  # Use of returned money: not found. A sentence would be: reuse returned cost, up to 120% of commitments
+  # Clawback: not found. A sentence would be: clawback, after 30% tax
+
+  # Which contributions come back first is an assumption: the contract doesn't say it, or it was not found
+waterfall for the whole fund # assumed
+  # "shall be allocated to all Partners in proportion to their Capital Commitments" (page 10)
+  100% to investors until contributions are returned
+
+events
+  # Made up, to try the terms: one company, sold after five years for twice its price.
+  2000-10-21 buy "Company" for 400m
+  2005-10-21 sell "Company" for 800m

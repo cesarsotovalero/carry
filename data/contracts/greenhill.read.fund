@@ -1,0 +1,34 @@
+# The terms of greenhill.txt, read by a language model. The words of the contract stand above each
+# sentence. The contract decides, so compare them before you use this file.
+fund "GCP EUROPE GENERAL PARTNERSHIP L.P." in USD
+
+investors
+  "Investors" 1_000m # made up
+
+terms
+  # First closing: not found. A sentence would be: first closing 2025-01-01
+  first closing 2025-01-01 # made up
+  # "the period commencing on the First Closing Date and ending on the earliest of" (page 1)
+  # Investment period: not used, because its words don't have the number 10. A sentence would be: investment period 5 years
+  # Management fee: not found. A sentence would be: fee 2% of commitments, then 1.5% of invested capital, every 3 months
+  # "any Transaction Fees received during the Accounting Period will be applied so as to reduce any Abort Costs accrued in such Accounting Period" (page 1)
+  offset 100% of fee income
+  # "at the rate of 8% per annum from the date of the each Relevant Drawdown to the Relevant Admission Date" (page 1)
+  later investors pay 8% a year
+  # "No drawdown may be made in respect of a Commitment if the amount to be contributed when aggregated with all previous amounts contributed in respect of that Commitment less all amounts repaid and available to be redrawn in accordance with Clause 4.1.1.2 would as a result exceed 100% of the aggregate  …" (page 1)
+  reuse returned cost, up to 100% of commitments
+  # "As soon as practicable following termination of the Partnership, howsoever caused, and in any event not later than 90 days thereafter, the aggregate of all distributions made to the MD Limited Partners shall be calculated by the General Partner (acting in good faith and in the best interests of the  …" (page 1)
+  # "net of any taxes paid or payable in respect thereof (whether by the Carried Interest Partner or by any other person) and not recoverable" (page 1)
+  clawback
+  # The contract limits the clawback because of tax, and the tax rate was not found. With one, the sentence would be: clawback, after 30% tax
+
+  # "6.4.7.1 (i) the Acquisition Costs of any Investment attributable to the MD Limited Partners which has been realised; and (ii) the aggregate amount of any net write downs of Investments allocable to the MD Limited Partners existing at the time of the Distribution" (page 1)
+waterfall for each deal
+  # "Subject to the provisions of Clauses 6.4 and 6.5.4, all of the Income of the Partners shall be distributed to them within 30 days of the end of each Relevant Period, or at more frequent intervals as the General Partner in its reasonable discretion decides" (page 1)
+  # "as is equal to an annual amount of 8% (compounded annually on 31 December) from the date of the drawdown from MD Limited Partners of the relevant amounts until the date of Distribution, on the sum of: 6.4.7.1 (i) the Acquisition Costs of any Investment attributable to the MD Limited Partners which h …" (page 1)
+  100% to investors until investors earn 8% a year
+
+events
+  # Made up, to try the terms: one company, sold after five years for twice its price.
+  2025-04-01 buy "Company" for 400m
+  2030-04-01 sell "Company" for 800m
