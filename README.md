@@ -18,6 +18,7 @@
   <a href="https://www.cesarsotovalero.net/carry/"><b>Try it in the browser</b></a> &nbsp;|&nbsp;
   <a href="#quick-start">Quick start</a> &nbsp;|&nbsp;
   <a href="docs/terms.md">The language</a> &nbsp;|&nbsp;
+  <a href="docs/reading.md">Reading contracts</a> &nbsp;|&nbsp;
   <a href="docs/architecture.md">Architecture</a>
 </p>
 
@@ -61,7 +62,34 @@ it has really received, and that is [between the two](data/README.md#which-water
 Pick any payment, and see which line of the contract sends it where. Here a made-up fund sells a company for 1,640 million
 kronor:
 
-![A payment of SEK 1,640 million falls down the four lines of the waterfall. Investors get 1,356 and the manager 284](docs/images/waterfall.png)
+![A payment of SEK 1,640 million falls down the lines of two waterfalls, one of them for a life insurance company. Investors get 1,423 and the manager 217](docs/images/waterfall.png)
+
+Investors can have different terms. In this fund, a life insurance company has negotiated lower carried interest and no
+catch-up, so its part falls down other lines. The page shows what its terms are worth: 109 million kronor.
+
+### From the contract to the file
+
+Nobody wants to type the terms of a contract with 100 pages. A language model on your own computer writes the first
+version, so the contract doesn't leave it:
+
+```sh
+carry read agreement.pdf side-letter.pdf > my.fund
+```
+
+Every sentence of the new file stands under the words that it comes from, with their page:
+
+```text
+  # "7.2 The Management Fee shall be: (a) during the Investment Period, one and three-quarters (1.75) per cent. per annum of the total Commitments" (page 3)
+  # "(b) thereafter, one and a half (1.5) per cent. per annum of the Invested Capital on the first day of each period" (page 3)
+  fee 1.75% of commitments, then 1.5% of invested capital, every 6 months
+```
+
+The model only answers short questions. carry looks for the words of each answer in the contract and checks that they have
+its numbers. What doesn't pass stays out of the file, with a note about what to look for.
+
+It is a first version, and a person has to compare it with the contract. A small model finds every term of the made-up
+contract of the page, but only half of the terms in two unusual real contracts that it was tested with. [How well it reads
+real contracts](docs/reading.md#how-well-it-works).
 
 ## Why trust it
 
@@ -71,10 +99,12 @@ kronor:
 | Is the waterfall right? | [Five examples](docs/terms.md#examples-that-other-people-calculated) that others published give the same numbers. A second calculation finds every payment again by trial and error |
 | Is the workbook right? | LibreOffice calculates 60 workbooks from scratch and reaches the same returns |
 | Is the example right? | It agrees with the totals in 14 reports of EQT |
+| Are the terms from a contract right? | Not always, so each one stands under its words. In two real contracts that were kept aside, a small model found 7 of 14 sentences and wrote 5 wrong ones. In six others, which were used to improve the questions, 46 of 48 and 2 wrong ones. [All eight](docs/reading.md#how-well-it-works) are in the repository, and a test compares them |
 
 ## What you can use it for
 
 - **Negotiate terms.** Change the hurdle, the catch-up or the fee, and read the price of that change for both sides.
+- **Price a side letter.** What does a lower fee for one investor bring to it, and cost the manager?
 - **Check a payment notice.** `carry why` shows which line of the waterfall gave which amount to whom.
 - **Compare two contracts.** Two text files, one command, one table.
 - **See what a credit line does.** The return with and without it, as the investor association ILPA asks for.
@@ -105,6 +135,16 @@ carry run my.fund
 | `carry why my.fund` | How each payment was divided, line by line |
 | `carry compare one.fund other.fund` | What changes for investors and the manager |
 | `carry excel my.fund` | `my.xlsx`, with working formulas for the returns, and cash flows named as in the ILPA template |
+| `carry read contract.pdf` | A first version of the fund file, with the words of the contract for each sentence |
+
+`carry read` needs a language model. With [Ollama](https://ollama.com), a small open one runs on a laptop:
+
+```sh
+ollama pull gemma4:e4b-it-qat    # once, about 5 GB
+carry read agreement.pdf side-letter.pdf > my.fund
+```
+
+Any other server with the same interface works too, with `--model-url` and `--model`.
 
 ### A whole fund
 
@@ -168,25 +208,34 @@ flowchart LR
     report --> excel["Excel workbook"]
 ```
 
+A contract takes one more step before that. The model never calculates and never writes a sentence:
+
+```mermaid
+flowchart LR
+    contract["Contract<br/>and side letters"] --> passages["Passages about<br/>one subject"]
+    passages --> model["Language model<br/>answers questions"]
+    model -- "value and quote" --> check{"Are the words and<br/>the number in<br/>the contract?"}
+    check -- "yes" --> text["Fund<br/>as text"]
+    check -- "no" --> note["Note:<br/>look for it yourself"]
+```
+
 A question such as "what if the rest is sold for half its value?" is the same ledger with a few more entries, so the answer
 follows the same terms as everything else.
 
 | Read more | |
 | --- | --- |
 | [The language](docs/terms.md) | Every sentence, what it means exactly, and what is left out |
+| [Reading contracts](docs/reading.md) | How a contract becomes a file, and how well it works with real ones |
 | [Sources of the example](data/README.md) | Where the numbers of EQT VIII come from, and the assumptions |
 | [Architecture](docs/architecture.md) | Modules, design decisions, how it is tested |
 | [Contributing](CONTRIBUTING.md) | Terms, commands, rules |
 
 ## Limits
 
-- All investors who pay a fee pay the same one, and so with carried interest.
 - One clawback at the end of the fund. No escrow account and no test in between. [The full list](docs/terms.md#limits).
 - The workbook uses ILPA's names for transactions, but it is not the ILPA template itself.
 - A contract has more pages than this language has sentences. The contract decides, not carry.
-
-Next: reading the terms from a contract with a language model, with a quote from the contract for each sentence, and
-different terms for different investors.
+- A language model makes mistakes. The quotes are there so that you can find them, so compare each one with its sentence.
 
 ## Cite
 
@@ -195,7 +244,8 @@ GitHub shows the citation under *Cite this repository*. It comes from [CITATION.
 ## Disclaimer
 
 For research and education. Not investment, legal or tax advice. A personal project, built only from public knowledge,
-public documents and made-up funds. It is not affiliated with or endorsed by EQT, ILPA or any employer.
+public documents and made-up funds. It is not affiliated with or endorsed by EQT, ILPA, any other fund or manager named
+here, or any employer.
 
 ## Licence
 

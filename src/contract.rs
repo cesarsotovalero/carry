@@ -24,6 +24,8 @@ pub struct Answers {
     pub single: BTreeMap<&'static str, Answer>,
     /// The steps of the waterfall, with the text of each field of the answer.
     pub steps: Vec<Step>,
+    /// The forms with a reply that is not one.
+    pub unread: Vec<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -108,11 +110,14 @@ const AGREEMENT: [Subject; 5] = [
             ),
         ],
         words: &[
-            (r"^.(First|Initial) Closing( Date)?. means", 9),
-            (r"^.(Investment|Commitment) Period. means", 9),
+            (r"«(First|Initial) Closing( Date)?»", 9),
+            (r"«(Investment|Commitment) Period»", 9),
             (r"(investment|commitment) period.{0,250}(anniversary|years)", 6),
             (r"(subsequent|additional|later) (closing )?(investors?|limited partners?|partners?)", 5),
-            (r"(admitted|admission).{0,400}interest.{0,60}(rate|per annum)", 6),
+            (
+                r"(admitted|admission|subsequent closing).{0,800}(interest|additional amount).{0,400}(rate|per annum)",
+                6,
+            ),
             (r"(first|initial) closing", 2),
             (r"name of the partnership|dated as of|entered into on|entered into as of", 3),
         ],
@@ -138,7 +143,7 @@ const AGREEMENT: [Subject; 5] = [
             ),
         ],
         words: &[
-            (r"^.(Management|Advisory|Priority) (Fee|Profit Share)s?. means", 9),
+            (r"«(Management|Advisory|Priority) (Fee|Profit Share)s?»", 9),
             (
                 r"(management|advisory) fee.{0,400}(per cent|percent|%).{0,200}(commitment|invested|capital|cost)",
                 9,
@@ -150,7 +155,7 @@ const AGREEMENT: [Subject; 5] = [
                 r"(quarterly|semi.?annual|half.?year|annual|calendar quarter).{0,60}(advance|arrears|instal)",
                 4,
             ),
-            (r"^.(Invested Capital|Acquisition Cost|Offset.{0,30}|Transaction Fees|Fee Income). means", 4),
+            (r"«(Invested Capital|Acquisition Cost|Offset.{0,30}|Transaction Fees|Fee Income)»", 4),
             (r"management fee|advisory fee", 1),
         ],
     },
@@ -160,10 +165,12 @@ const AGREEMENT: [Subject; 5] = [
             (
                 "steps",
                 "The steps in which a payment is divided between an investor and the one who receives carried interest, from the \
-                 first to the last. This entry is a list. Each step is \
-                 {\"quote\": \"...\", \"investors\": \"100%\", \"manager\": \"0%\", \"until\": \"...\"}. The value of until is one of \
-                 \"contributions returned\", \"preferred return\", \"manager has 20% of the profit\" (a catch-up, with its \
-                 percentage), \"investors have 1.5x\" (a multiple) or \"no limit\" (the last step).",
+                 first to the last. Payments that go to all partners until contributions are returned are the first step. This \
+                 entry is a list. Each step is {\"quote\": \"...\", \"investors\": \"100%\", \"manager\": \"0%\", \"until\": \"...\"}. \
+                 The value of until is one of these, with the number of the contract: \"contributions returned\", \"preferred \
+                 return\", \"manager has 20% of the profit\", \"manager has 25% of the preferred return\", \"investors have 1.5 \
+                 times their contributions\", or \"no limit\" for the last step. A step in which the manager catches up is \"of the \
+                 preferred return\" if the number is a percentage of only the preferred return, and \"of the profit\" otherwise.",
             ),
             (
                 "hurdle",
@@ -172,17 +179,21 @@ const AGREEMENT: [Subject; 5] = [
             ),
             (
                 "basis",
-                "Which contributions the first steps return before there is carried interest: \"whole fund\" if it is all \
-                 contributions, or \"each deal\" if it is only those for investments that are realised or written down.",
+                "Do investors get back all their contributions before there is carried interest, or only those for investments \
+                 that are realised or written down? \"whole fund\" for all contributions, \"each deal\" for only a part.",
             ),
         ],
         words: &[
             (r"(per cent|percent|%)[^.]{0,80} to (such|the|each|all) .{0,40}(partner|investor)", 7),
             (r"(first|second|third|thereafter|fourth).{0,80}(per cent|percent|%|to )", 3),
             (r"until.{0,200}(cumulative|aggregate|received|contributions)", 4),
-            (r"^.(Preferred Return|Hurdle.{0,20}|Priority Return|Carried Interest.{0,20}). means", 9),
+            (r"«(Preferred Return|Hurdle.{0,20}|Priority Return|Carried Interest.{0,20})»", 9),
             (r"per annum.{0,40}compound|compound.{0,40}per annum|compounded (annually|quarterly|daily)", 6),
             (r"catch.?up", 4),
+            (r"distributions?.{0,100}shall be (made|distributed|divided)", 4),
+            // Venture capital funds call the day on which contributions are returned "Payout".
+            (r"payout.{0,120}means the time", 9),
+            (r"payout.{0,40}achieved|achievement of payout", 4),
             (r"carried interest|preferred return", 2),
         ],
     },
@@ -233,6 +244,10 @@ const AGREEMENT: [Subject; 5] = [
                 r"(general partner|founder partner|carried interest).{0,200}(contribute|pay|return|repay).{0,200}(excess|liquidat|terminat|dissol)",
                 5,
             ),
+            (
+                r"(liquidat|terminat|dissol|winding).{0,200}(general|founder|interest|special limited) partner.{0,60}shall.{0,40}(contribute|pay|return)",
+                7,
+            ),
             (r"(assumed|hypothetical|applicable) (income )?(tax )?rate", 4),
             (r"(less|net of|after|reduced by).{0,60}tax", 4),
         ],
@@ -281,9 +296,26 @@ const PASSAGE: usize = 2_400;
 /// A quote with fewer words in the contract is not a quote, unless it is this short.
 const SHORTEST: usize = 6;
 
-/// A regular expression in which a space stands for any gap, also the end of a row.
+/// A regular expression in which a space stands for any gap, also the end of a row, and «Name» for the definition of a name.
 fn pattern(text: &str) -> Regex {
-    Regex::new(&format!("(?ims){}", text.replace(" ?", r"\s*").replace(' ', r"\s+"))).expect("valid")
+    let text = text
+        .replace(" ?", r"\s*")
+        .replace(' ', r"\s+")
+        .replace('«', r#"["“”„]?\b"#)
+        .replace('»', r#"["“”]?\s*(shall\s+mean|means|:|\.\s+The\b)"#);
+    Regex::new(&format!("(?ims){text}")).expect("valid")
+}
+
+/// The rows of a text. A paragraph in one row is cut after its sentences.
+fn rows(text: &str) -> impl Iterator<Item = &str> {
+    static END: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[.;:]\s").expect("valid"));
+    text.split_inclusive('\n').flat_map(|row| {
+        let ends = END.find_iter(row).filter(|_| row.len() > PASSAGE / 2).map(|end| end.end());
+        let mut start = 0;
+        ends.chain([row.len()])
+            .map(move |end| &row[std::mem::replace(&mut start, end)..end])
+            .filter(|row| !row.is_empty())
+    })
 }
 
 impl Contract {
@@ -408,7 +440,7 @@ impl Contract {
         let mut passages: Vec<Range<usize>> = Vec::new();
         let mut point = 0;
         let mut start = range.start;
-        for row in self.text[range].split_inclusive('\n') {
+        for row in rows(&self.text[range]) {
             let end = start + row.len();
             match passages.last_mut() {
                 Some(passage) if !START.is_match(row) => {
@@ -474,12 +506,13 @@ impl Contract {
         Quote { words, place: Some(self.place(start)) }
     }
 
-    /// Reads the reply to a form.
-    fn read(&self, form: &Form, reply: &str, answers: &mut Answers) -> Result<()> {
+    /// Reads the reply to a form. Small models sometimes repeat themselves until there is no room for the rest.
+    fn read(&self, form: &Form, reply: &str, answers: &mut Answers) {
         let json = &reply[reply.find('{').unwrap_or(reply.len())..];
         let json = serde_json::Deserializer::from_str(json).into_iter::<Value>().next();
         let Some(Ok(json)) = json else {
-            anyhow::bail!("the reply about {} is not JSON: {reply}", form.name)
+            answers.unread.push(form.name.clone());
+            return;
         };
         let text = |entry: &Value, name: &str| match &entry[name] {
             Value::String(text) => text.trim().to_string(),
@@ -502,11 +535,12 @@ impl Contract {
             }
             let (value, quote) = (text(entry, "value"), text(entry, "quote"));
             // An answer without words is a guess.
-            if [&value, &quote].iter().all(|text| !text.is_empty() && !text.eq_ignore_ascii_case("none")) {
+            let says =
+                |text: &String| text.contains(char::is_alphanumeric) && !text.eq_ignore_ascii_case("none");
+            if says(&value) && says(&quote) {
                 answers.single.insert(name, Answer { value, quote: self.find(form.part, &quote) });
             }
         }
-        Ok(())
     }
 }
 
@@ -514,7 +548,7 @@ impl Contract {
 pub fn read(contract: &Contract, mut ask: impl FnMut(&Form) -> Result<String>) -> Result<Vec<Answers>> {
     let mut answers: Vec<Answers> = contract.parts.iter().map(|_| Answers::default()).collect();
     for form in contract.forms() {
-        contract.read(&form, &ask(&form)?, &mut answers[form.part])?;
+        contract.read(&form, &ask(&form)?, &mut answers[form.part]);
     }
     Ok(answers)
 }

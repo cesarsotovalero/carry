@@ -6,10 +6,18 @@ use crate::{
     numbers,
 };
 use jiff::{ToSpan, civil::Date};
+use regex::Regex;
 use rust_decimal::{Decimal, dec};
-use std::fmt::{self, Display, Formatter};
+use std::{
+    fmt::{self, Display, Formatter},
+    sync::LazyLock,
+};
 
 const HUNDRED: Decimal = dec!(100);
+static PER_YEAR: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?i)per annum|annual|a year|compound|preferred return").expect("valid"));
+static SIMPLE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?i)\bsimple\b|\b(not|non|without).{0,3}compound").expect("valid"));
 
 pub struct Draft {
     /// The fund file.
@@ -51,6 +59,9 @@ pub fn draft(contract: &Contract, source: &str, answers: &[Answers]) -> Draft {
         "# The terms of {source}, read by a language model. The words of the contract stand above each"
     ));
     draft.line("# sentence. The contract decides, so compare them before you use this file.");
+    for form in answers.iter().flat_map(|answers| &answers.unread) {
+        draft.note(&format!("The model gave no form for \"{form}\", so these terms are missing"));
+    }
     let quoted = |answer: &&Answer| answer.quote.place.is_some();
     let name = |answers: &Answers, key| {
         answers.single.get(key).filter(quoted).map(|name: &Answer| name.value.replace(['"', '\n'], ""))
@@ -91,7 +102,7 @@ pub fn draft(contract: &Contract, source: &str, answers: &[Answers]) -> Draft {
     if let Err(reason) = &basis {
         draft.note(&format!("Which contributions come back first is an assumption: {reason}"));
     }
-    draft.line(&format!("waterfall for {}", basis.unwrap_or("the whole fund")));
+    draft.line(&format!("waterfall for {}", basis.unwrap_or("the whole fund # assumed")));
     draft.waterfall(&steps);
     for (name, steps) in own_waterfalls {
         draft.line(&format!("\nwaterfall for \"{name}\""));
@@ -194,29 +205,44 @@ impl Draft {
             self.note("The fee after the investment period was not found, so the first one stays");
         }
 
-        type Term = (&'static str, &'static str, &'static str, fn(Decimal) -> Reading<String>);
+        type Term = (&'static str, &'static str, &'static str, fn(Decimal, &str) -> Reading<String>);
         let terms: [Term; 3] = [
-            ("offset", "Offset of fees from companies", "offset 100% of fee income", |part| {
+            ("offset", "Offset of fees from companies", "offset 100% of fee income", |part, words| {
+                if !words.to_lowercase().contains("fee") {
+                    return Err("its words are not about fees".into());
+                }
                 Ok(format!("offset {part}% of fee income"))
             }),
-            ("later_investors", "Interest of later investors", "later investors pay 8% a year", |rate| {
+            ("later_investors", "Interest of later investors", "later investors pay 8% a year", |rate, _| {
                 Ok(format!("later investors pay {rate}% a year"))
             }),
-            ("reuse", "Use of returned money", "reuse returned cost, up to 120% of commitments", |part| {
-                if part < HUNDRED {
-                    return Err("the limit is below the commitments".into());
-                }
-                Ok(format!("reuse returned cost, up to {part}% of commitments"))
-            }),
+            (
+                "reuse",
+                "Use of returned money",
+                "reuse returned cost, up to 120% of commitments",
+                |part, _| {
+                    if part < HUNDRED {
+                        return Err("the limit is below the commitments".into());
+                    }
+                    Ok(format!("reuse returned cost, up to {part}% of commitments"))
+                },
+            ),
         ];
         for (key, what, example, sentence) in terms {
-            let found = get(key).map(|answer| read(answer, fixed_percent).and_then(sentence));
+            let percent = |value: &str, words: &str| match key {
+                // "The fee is reduced by the transaction fees" is all of them.
+                "offset" if [value, words].iter().all(|text| numbers::percent(text).is_none()) => Ok(HUNDRED),
+                _ => fixed_percent(value, words),
+            };
+            let found =
+                get(key).map(|answer| read(answer, |value, words| sentence(percent(value, words)?, words)));
             self.sentence(&[get(key)], what, example, found);
         }
 
-        if let Some(borrowing) = get("borrowing").filter(|answer| read(answer, whole).is_ok()) {
+        if let Some((borrowing, days)) =
+            get("borrowing").and_then(|answer| Some((answer, read(answer, days).ok()?)))
+        {
             self.quote(&borrowing.quote);
-            let days = read(borrowing, whole).unwrap_or_default();
             self.note(&format!(
                 "Credit line: a contract has no interest rate. With one, the sentence would be: \
                  credit line 100m at 5% a year, repaid after {days} days"
@@ -246,8 +272,9 @@ impl Draft {
     fn steps(&mut self, agreement: &Answers) -> Vec<Reading<Step>> {
         let hurdle = agreement.single.get("hurdle");
         let mut steps: Vec<Reading<Step>> = Vec::new();
+        let last = agreement.steps.last().and_then(|step| part(&step.manager));
         for step in &agreement.steps {
-            let step = read_step(step, hurdle);
+            let step = read_step(step, hurdle, last);
             // Contracts for each deal return purchases, fees and losses in steps of their own.
             let same = |last: &Step, step: &Step| {
                 last.until == Until::Returned && step.until == Until::Returned && last.manager == step.manager
@@ -271,6 +298,13 @@ impl Draft {
                         self.quote(quote);
                     }
                     self.line(&format!("  {step}"));
+                    let silent = |quote: &Quote| !quote.words.to_lowercase().contains("compound");
+                    if matches!(step.until, Until::Earn { simple: false, .. })
+                        && !step.quotes.is_empty()
+                        && step.quotes.iter().all(silent)
+                    {
+                        self.note("These words don't say that the hurdle is compounded each year, so it is an assumption");
+                    }
                 }
                 Err(reason) => self.note(&format!("A line of the waterfall is missing, because {reason}")),
             }
@@ -399,7 +433,8 @@ fn read<T>(answer: &Answer, value: impl Fn(&str, &str) -> Reading<T>) -> Reading
 
 /// Checks that the words of the contract have this number.
 fn shown(number: Decimal, words: &str) -> Reading<Decimal> {
-    if numbers::numbers(words).contains(&number) {
+    static ALL: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)\b(all|entire|whole)\b").expect("valid"));
+    if numbers::numbers(words).contains(&number) || number == HUNDRED && ALL.is_match(words) {
         Ok(number.normalize())
     } else {
         Err(format!("its words don't have the number {}", number.normalize()))
@@ -425,8 +460,18 @@ fn whole(value: &str, words: &str) -> Reading<Decimal> {
     shown(numbers::number(value).ok_or(format!("\"{value}\" has no number"))?, words)
 }
 
+fn days(value: &str, words: &str) -> Reading<Decimal> {
+    let unit = match value {
+        _ if value.contains("month") => 30,
+        _ if value.contains("year") => 365,
+        _ => 1,
+    };
+    Ok(whole(value, words)? * Decimal::from(unit))
+}
+
+/// The last day, because a period can be given with its first and its last one.
 fn day(value: &str, words: &str) -> Reading<Date> {
-    let day = numbers::date(value).ok_or(format!("\"{value}\" is not a date"))?;
+    let day = numbers::dates(value).pop().ok_or(format!("\"{value}\" is not a date"))?;
     shown(day.day().into(), words)?;
     shown(day.year().into(), words)?;
     Ok(day)
@@ -437,7 +482,13 @@ fn investment_period(value: &str, words: &str) -> Reading<String> {
         return Ok(format!("investment period until {day}"));
     }
     // "The fifth anniversary of the first closing" has two numbers.
-    let years = whole(&value.replace("first", ""), words)?;
+    let mut years = whole(&value.replace("first", ""), words)?;
+    if value.contains("month") {
+        years /= dec!(12);
+    }
+    if !years.is_integer() {
+        return Err(format!("\"{value}\" is not a number of whole years"));
+    }
     if !value.contains("year") && !value.contains("anniversary") {
         return Err(format!("\"{value}\" is not a number of years"));
     }
@@ -465,7 +516,11 @@ fn months_between(value: &str, words: &str) -> Reading<String> {
 fn rate(answer: &Answer, fund: Option<Rate>) -> Reading<Rate> {
     read(answer, |value, words| {
         let percent = fixed_percent(value, words)?;
-        let base = if value.contains("commitment") {
+        if percent < dec!(0.5) {
+            return Err(format!("{percent}% is little for a year, so it can be the rate for a quarter"));
+        }
+        // "Commitments that have been invested" are invested capital.
+        let base = if value.contains("commit") && !value.contains("invested") {
             "commitments"
         } else if ["invested", "cost", "contribut", "drawn", "acquisition"]
             .iter()
@@ -488,12 +543,20 @@ fn rates(fee: &Answer, after: Option<&Answer>, fund: Option<&Answer>) -> Reading
     Ok(if after == investing { investing.to_string() } else { format!("{investing}, then {after}") })
 }
 
-fn read_step(step: &contract::Step, hurdle: Option<&Answer>) -> Reading<Step> {
+/// The part of a payment that one side gets.
+fn part(text: &str) -> Option<Decimal> {
+    numbers::percent(text).or_else(|| numbers::number(text))
+}
+
+/// `last` is the share of the manager in the last line of the waterfall.
+fn read_step(step: &contract::Step, hurdle: Option<&Answer>, last: Option<Decimal>) -> Reading<Step> {
     let words = &step.quote.words;
     let answer = Answer { value: step.until.clone(), quote: step.quote.clone() };
-    let part = |text: &str| numbers::percent(text).or_else(|| numbers::number(text));
     let manager = match (part(&step.investors), part(&step.manager)) {
         (Some(investors), Some(manager)) if investors + manager == HUNDRED => manager,
+        // "To the manager until it has 25% of ..." is all of the payment.
+        (Some(investors), Some(_)) if investors.is_zero() => HUNDRED,
+        (Some(_), Some(manager)) if manager.is_zero() => manager,
         (Some(investors), None) if investors <= HUNDRED => HUNDRED - investors,
         (None, Some(manager)) if manager <= HUNDRED => manager,
         _ => {
@@ -504,6 +567,11 @@ fn read_step(step: &contract::Step, hurdle: Option<&Answer>) -> Reading<Step> {
         }
     };
     let mut quotes = vec![step.quote.clone()];
+    // Some contracts return contributions and the hurdle in one step, or the hurdle first.
+    let with_hurdle = |words: &str| {
+        let percent = hurdle.and_then(|hurdle| read(hurdle, fixed_percent).ok());
+        percent.is_some_and(|percent| PER_YEAR.is_match(words) && shown(percent, words).is_ok())
+    };
     let until = read(&answer, |value, words| {
         // "First, to the investor until ..." has no number.
         if !manager.is_zero() && manager != HUNDRED {
@@ -511,20 +579,33 @@ fn read_step(step: &contract::Step, hurdle: Option<&Answer>) -> Reading<Step> {
         }
         let has = |names: &[&str]| names.iter().any(|name| value.contains(name));
         if has(&["no limit", "none"]) || value.is_empty() {
+            if manager.is_zero() {
+                return Err(
+                    "the last line has no part for the manager, so the profit is divided elsewhere".into()
+                );
+            }
             Ok(Until::Nothing)
-        } else if has(&["manager", "catch"]) {
-            Ok(Until::ManagerHas(fixed_percent(value, words)?))
-        } else if has(&["preferred", "hurdle"]) {
+        } else if has(&["manager", "catch", "profit"]) {
+            // 25% of the preferred return is 20% of the profit until then. Contracts say either, and models mix them up. A
+            // catch-up nearly always ends at the share that the manager has in the last line, so that one wins.
+            let of_both =
+                |percent: Decimal| (percent / (HUNDRED + percent) * HUNDRED).round_dp(2).normalize();
+            let share = last.filter(|last| {
+                numbers::numbers(words).iter().any(|number| number == last || of_both(*number) == *last)
+            });
+            if let Some(share) = share {
+                return Ok(Until::ManagerHas(share.normalize()));
+            }
+            let percent = fixed_percent(value, words)?;
+            Ok(Until::ManagerHas(if value.contains("preferred") { of_both(percent) } else { percent }))
+        } else if has(&["preferred", "hurdle"]) || manager.is_zero() && with_hurdle(words) {
             let hurdle = hurdle.ok_or("the rate of the preferred return was not found")?;
             let percent = read(hurdle, fixed_percent)?;
-            let value = hurdle.value.to_lowercase();
-            let simple =
-                value.contains("simple") || value.contains("not compound") || value.contains("non-compound");
-            Ok(Until::Earn { percent, simple })
-        } else if has(&["contribution", "returned"]) {
-            Ok(Until::Returned)
+            Ok(Until::Earn { percent, simple: SIMPLE.is_match(&hurdle.quote.words) })
         } else if has(&["investors have"]) {
             Ok(Until::Multiple(whole(value, words)?))
+        } else if has(&["contribution", "returned"]) {
+            Ok(Until::Returned)
         } else {
             Err(format!("\"{value}\" is not a target"))
         }

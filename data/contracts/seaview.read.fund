@@ -1,0 +1,34 @@
+# The terms of seaview.txt, read by a language model. The words of the contract stand above each
+# sentence. The contract decides, so compare them before you use this file.
+fund "SeaView Mezzanine Fund LP" in USD
+
+investors
+  "Investors" 1_000m # made up
+
+terms
+  # "(z) “Initial Closing” shall mean the closing which shall take place, or which has taken place, on December 8, 2004" (page 1)
+  first closing 2004-12-08
+  # "(n) “Commitment Period” means the period commencing on the date on which the Private Limited Partners first make initial contributions to the Partnership, and ending on the fifth anniversary of such date" (page 1)
+  investment period 5 years
+  # Management fee: not found. A sentence would be: fee 2% of commitments, then 1.5% of invested capital, every 3 months
+  # Offset of fees from companies: not found. A sentence would be: offset 100% of fee income
+  # "In addition, each Additional Private Limited Partner shall be required to pay to the Partnership an additional amount equal to the highest prime rate per annum reported in The Wall Street Journal, from time to time, on its pro rata share of each Capital Contribution described above from the date of  …" (page 1)
+  # Interest of later investors: not used, because a rate that follows prime has no sentence. A sentence would be: later investors pay 8% a year
+  # "Contribution made by such Additional Private Limited Partner (including the Interest Component) may be distributed to the Private Limited Partners that participated in the earlier Capital Contributions pro rata based upon their relative shares of the total Capital Contributions made, and such distri …" (page 1)
+  # Use of returned money: not used, because "yes" has no percentage. A sentence would be: reuse returned cost, up to 120% of commitments
+  # Clawback: not found. A sentence would be: clawback, after 30% tax
+
+  # "Net Profits shall be allocated to Partners who have previously been allocated Net Losses, until the cumulative Net Profits allocated under this Section 6.03(a)(iii)(A) to each Partner equals the cumulative Net Losses allocated to such Partner pursuant to Section 6.03(a)(iv) (or in proportion to such …" (page 1)
+waterfall for the whole fund
+  # "First, Net Profits shall be allocated to Partners who have previously been allocated Net Losses, until the cumulative Net Profits allocated under this Section 6.03(a)(iii)(A) to each Partner equals the cumulative Net Losses allocated to such Partner pursuant to Section 6.03(a)(iv) (or in proportion  …" (page 1)
+  100% to investors until contributions are returned
+  # A line of the waterfall is missing, because "simple" has no percentage
+  # A line of the waterfall is missing, because "simple" has no percentage
+  # A line of the waterfall is missing, because "simple" has no percentage
+  # A line of the waterfall is missing, because "simple" has no percentage
+  # A line of the waterfall is missing, because the last line has no part for the manager, so the profit is divided elsewhere
+
+events
+  # Made up, to try the terms: one company, sold after five years for twice its price.
+  2005-03-08 buy "Company" for 400m
+  2010-03-08 sell "Company" for 800m

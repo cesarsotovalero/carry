@@ -1,0 +1,14 @@
+# https://www.sec.gov/Archives/edgar/data/913293/000091329300000040/0000913293-00-000040-0006.txt
+# Used to write the questions
+fund "Alliance Ventures III, L.P." in USD
+
+terms
+  first closing 2000-02-28
+  fee 1% of commitments, every 3 months
+  offset 100% of fee income
+  # Later investors pay 10%, or the prime rate and two points if that is more.
+
+waterfall for the whole fund
+  100% to investors until contributions are returned
+  100% to the manager until the manager has 16% of the profit
+  84% to investors, 16% to the manager

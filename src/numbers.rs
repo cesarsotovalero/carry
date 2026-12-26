@@ -143,8 +143,8 @@ pub fn amount(text: &str) -> Option<Decimal> {
     number.checked_mul(size)
 }
 
-/// The first day of a text.
-pub fn date(text: &str) -> Option<Date> {
+/// All days of a text.
+pub fn dates(text: &str) -> Vec<Date> {
     static DATE: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(
             r"(?ix) (?<y1>\d{4})-(?<m1>\d\d)-(?<d1>\d\d)
@@ -155,7 +155,7 @@ pub fn date(text: &str) -> Option<Date> {
     });
     const MONTHS: [&str; 12] =
         ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
-    DATE.captures_iter(text).find_map(|part| {
+    let day = |part: regex::Captures| {
         let text = |names: [&str; 3]| names.iter().find_map(|name| part.name(name)).map(|m| m.as_str());
         let month = text(["m1", "m2", "m3"])?.to_lowercase();
         let month = month
@@ -164,7 +164,8 @@ pub fn date(text: &str) -> Option<Date> {
             .or_else(|| MONTHS.iter().position(|name| month.starts_with(name)).map(|i| i as i8 + 1))?;
         Date::new(text(["y1", "y2", "y3"])?.parse().ok()?, month, text(["d1", "d2", "d3"])?.parse().ok()?)
             .ok()
-    })
+    };
+    DATE.captures_iter(text).filter_map(day).collect()
 }
 
 #[cfg(test)]
@@ -204,8 +205,9 @@ mod tests {
         for text in
             ["28 September 2018", "September 28, 2018", "2018-09-28", "the 28th day of September, 2018"]
         {
-            assert_eq!(date(text), Some(day), "{text}");
+            assert_eq!(dates(text), [day], "{text}");
         }
-        assert_eq!(date("31 February 2018"), None);
+        assert_eq!(dates("31 February 2018"), []);
+        assert_eq!(dates("from 1 January 2015 to 28 September 2018").pop(), Some(day));
     }
 }

@@ -1,0 +1,17 @@
+# https://www.sec.gov/Archives/edgar/data/949536/0000930661-97-001983.txt
+# Used to write the questions
+fund "Argyle Television Investors (Foreign), L.P." in USD
+
+terms
+  first closing 1997-07-01
+  investment period until 2000-01-04
+  # The fee is 0.375% a quarter of what is not called yet, and 0.125% of what is. There is no sentence for that.
+  # The manager pays all fees from companies to the fund, and not by lowering its fee.
+  clawback
+
+waterfall for the whole fund
+  100% to investors until contributions are returned
+  100% to investors until investors earn 9% a year
+  # The contract says 25% of the amount in the line before, which is 20% of both.
+  100% to the manager until the manager has 20% of the profit
+  80% to investors, 20% to the manager

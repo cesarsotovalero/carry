@@ -78,3 +78,69 @@ fn an_answer_without_its_words_is_not_used() {
         wrong_words.text.contains("are not in the contract. A sentence would be: offset 100% of fee income")
     );
 }
+
+/// Reads a short text with these replies. A form without one gets words that are not a form.
+fn read_text(text: &str, replies: &[(&str, &str)]) -> Draft {
+    let contract = Contract::new(&[("a.txt".into(), vec![text.into()])]).unwrap();
+    let answers = contract::read(&contract, |form| {
+        let reply = replies.iter().find(|(name, _)| *name == form.name);
+        Ok(reply.map_or("I can't read this".into(), |(_, reply)| reply.to_string()))
+    });
+    draft(&contract, "a.txt", &answers.unwrap())
+}
+
+#[test]
+fn terms_that_real_contracts_give_in_other_words() {
+    let read = read_text(
+        r#"
+"Commitment Period" means the period beginning on January 4, 1995 and ending on January 4, 2000.
+The Partnership shall pay a quarterly fee of 0.375% of the Capital Commitments.
+The Management Fee shall be reduced by the amount of any transaction fees.
+"Preferred Return" means a 9% annual rate of return on contributions.
+(a) First, to the Partners until they have an annual return of nine percent; (b) Second, to the Partners until their contributions are returned;
+(c) Third, to the General Partner until it has received an amount equal to 25% of all amounts distributed under (b);
+(d) Fourth, 80% to the Partners and 20% to the General Partner."#,
+        &[
+            (
+                "periods",
+                r#"{"investment_period": {"quote": "the period beginning on January 4, 1995 and ending on January 4, 2000", "value": "January 4, 1995 to January 4, 2000"}}"#,
+            ),
+            (
+                "fee",
+                r#"{"fee": {"quote": "a quarterly fee of 0.375% of the Capital Commitments", "value": "0.375% of commitments"},
+                "fee_period": {"quote": "shall pay a quarterly fee of 0.375%", "value": "quarterly"},
+                "offset": {"quote": "The Management Fee shall be reduced by the amount of any transaction fees", "value": "transaction fees"}}"#,
+            ),
+            (
+                "waterfall",
+                r#"{"steps": [
+                {"quote": "First, to the Partners until they have an annual return of nine percent", "investors": "100%", "manager": "0%", "until": "contributions returned"},
+                {"quote": "Second, to the Partners until their contributions are returned", "investors": "100%", "manager": "0%", "until": "contributions returned"},
+                {"quote": "Third, to the General Partner until it has received an amount equal to 25% of all amounts distributed under (b)", "investors": "0%", "manager": "25%", "until": "manager has 25% of the preferred return"},
+                {"quote": "Fourth, 80% to the Partners and 20% to the General Partner", "investors": "80%", "manager": "20%", "until": "no limit"}],
+                "hurdle": {"quote": "a 9% annual rate of return on contributions", "value": "9% simple"}}"#,
+            ),
+            ("limits", "{}"),
+        ],
+    );
+    assert_eq!(
+        sentences(&read.text),
+        [
+            "first closing 2025-01-01 # made up",
+            "investment period until 2000-01-04",
+            "offset 100% of fee income",
+            "waterfall for the whole fund # assumed",
+            "100% to investors until investors earn 9% a year",
+            "100% to investors until contributions are returned",
+            "100% to the manager until the manager has 20% of the profit",
+            "80% to investors, 20% to the manager",
+        ]
+    );
+    for note in [
+        "The model gave no form for \"clawback\"",
+        "0.375% is little for a year",
+        "don't say that the hurdle is compounded",
+    ] {
+        assert!(read.open.iter().any(|open| open.contains(note)), "{note}: {:?}", read.open);
+    }
+}

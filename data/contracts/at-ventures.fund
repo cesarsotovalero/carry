@@ -1,0 +1,14 @@
+# https://www.sec.gov/Archives/edgar/data/914712/0000927016-99-003544.txt
+# Used to write the questions
+fund "@Ventures Foreign Fund III, L.P." in USD
+
+terms
+  first closing 1998-12-22
+  investment period 4 years
+  # The fee is in another contract. Later investors pay the rate of treasury bills.
+  clawback
+
+waterfall for each deal
+  100% to investors until contributions are returned
+  # 80% to the manager until it has 20% of the returned fees. There is no sentence for that.
+  80% to investors, 20% to the manager

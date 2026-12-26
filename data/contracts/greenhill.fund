@@ -1,0 +1,19 @@
+# https://www.sec.gov/Archives/edgar/data/1282977/000095013607005299/file4.htm
+# Kept aside
+fund "Greenhill Capital Partners Europe (Employees) L.P." in GBP
+
+terms
+  # The form of the contract gives no day.
+  # It ends five years after the final closing.
+  investment period 5 years
+  fee 2% of commitments, then 2% of invested capital, every 6 months
+  offset 86% of fee income
+  later investors pay 8% a year
+  clawback
+
+waterfall for each deal
+  100% to investors until contributions are returned
+  100% to investors until investors earn 8% a year
+  # The contract says 16.279% of the preferred return, which is 14% of both.
+  100% to the manager until the manager has 14% of the profit
+  86% to investors, 14% to the manager
